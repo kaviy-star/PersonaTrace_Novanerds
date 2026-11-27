@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% from "_ui.html" import av, agents_diagram, icon %}
+{% block title %}Welcome | {{ PRODUCT_NAME }}{% endblock %}
+{% block shell %}
+{% set steps = [("welcome", "Welcome"), ("agents", "How the agents work"), ("personas", "Meet the personas"), ("run", "Run your first test"), ("model", "Connect a model")] %}
+<div class="onb" data-step="{{ step }}">
+  <aside class="onb-rail">
+    <a class="brand" href="/" aria-label="{{ PRODUCT_NAME }} home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2952E3"/><path d="M7.5 23.5c5.5 0 5-13 11.5-13h4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 4.6"/><circle cx="7.5" cy="23.5" r="3" fill="#FFD98A"/><path d="M21.5 6.5l5 4-5 4z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <b>{{ PRODUCT_NAME }}</b>
+    </a>
+    <nav aria-label="Getting started">
+      <ol class="onb-steps">
+        {% for key, label in steps %}
+        <li><a href="/welcome?step={{ loop.index0 }}" data-go="{{ loop.index0 }}" {% if loop.index0 == step %}aria-current="step"{% endif %}><span class="n num">{{ loop.index }}</span><span>{{ label }}</span></a></li>
+        {% endfor %}
+      </ol>
+    </nav>
+    <div class="gap"></div>
+    <form method="post" action="/welcome/done"><input type="hidden" name="next" value="/"><button class="linklike" type="submit">Skip to the app</button></form>
+  </aside>
+
+  <main class="onb-main" id="main">
+    {# ---------------------------------------------------------- 1 welcome #}
+    <section class="onb-pane" data-pane="0" {% if step != 0 %}hidden{% endif %} aria-labelledby="h0">
+      <h1 id="h0">Watch real kinds of people use your product, and see exactly where they give up.</h1>
+      <p class="lede">{{ PRODUCT_NAME }} sends simulated people through a task on your site: an older adult at 150% zoom, a keyboard-only user, someone reading in their second language, someone in a hurry. Each one thinks aloud, struggles where they would struggle, and leaves where they would leave. You get the evidence, the reasons and the fixes.</p>
+      {% set stages = ["Browse", "Product", "Basket", "Account wall", "Delivery", "Payment", "Confirmation"] %}
+      {% set rows = [("maya", 7, [0,1,0,2,1,2,0]), ("priya", 2, [1,4]), ("sam", 3, [0,1,4]), ("jordan", 4, [0,0,1,4]), ("harold", 5, [0,1,0,2,4]), ("tomas", 6, [0,1,0,2,2,4])] %}
+      {% set pm = {} %}{% for p in personas %}{% set _ = pm.update({p.id: p}) %}{% endfor %}
+      <figure class="demo-track" aria-label="Example: on the Larder and Co. store, 1 of 6 people finished checking out">
+        <div class="dt-head"><span></span>{% for s in stages %}<span>{{ s }}</span>{% endfor %}</div>
+        {% for pid, reach, heat in rows %}{% set p = pm.get(pid) %}{% set r = loop.index0 %}
+        <div class="dt-row" style="--r: {{ r }}">
+          <span class="dt-who">{{ av(p, "sm") }}<span>{{ p.name.split()[0] }}</span></span>
+          {% for i in range(7) %}
+            {% if i < reach %}
+            <span class="dt-cell l{{ heat[i] }}{% if i == reach - 1 %} {{ 'done' if reach == 7 else 'ab' }}{% endif %}{% if i == 0 %} first{% endif %}" style="--i: {{ i }}"><i>{% if i == reach - 1 %}{{ "✓" if reach == 7 else "✕" }}{% endif %}</i></span>
+            {% else %}<span class="dt-cell un"><i></i></span>{% endif %}
+          {% endfor %}
+        </div>
+        {% endfor %}
+        <figcaption>A real run on the bundled Larder &amp; Co. store: one of six people finished checking out. Each ✕ is where someone gave up, and why is one click away.</figcaption>
+      </figure>
+    </section>
+
+    {# ---------------------------------------------------------- 2 agents #}
+    <section class="onb-pane" data-pane="1" {% if step != 1 %}hidden{% endif %} aria-labelledby="h1">
+      <h1 id="h1">Six agents share the work</h1>
+      <p class="lede">A run isn't one script. It's a LangGraph state graph: an orchestrator hands each persona to its own browser, an auditor checks every page they reach, an analyst turns hundreds of small signals into a short list of fixes, and a reviewer checks the analyst's work.</p>
+      {{ agents_diagram(workers, "dg-onb") }}
+      <dl class="agent-notes">
+        <div><dt>Persona agents</dt><dd>Perception is enforced in code: if Priya can't see a 1.6:1 button, she can't click it, whatever the model says.</dd></div>
+        <div><dt>Accessibility auditor</dt><dd>Re-renders each page a persona reached and runs axe-core plus checks axe can't make, without slowing the personas down.</dd></div>
+        <div><dt>UX analyst and reviewer</dt><dd>The analyst merges duplicates into root causes and scores them. The reviewer checks every explanation against what actually happened and sends weak ones back.</dd></div>
+      </dl>
+    </section>
+
+    {# ---------------------------------------------------------- 3 personas #}
+    <section class="onb-pane" data-pane="2" {% if step != 2 %}hidden{% endif %} aria-labelledby="h2">
+      <h1 id="h2">Six people who rarely make it into usability studies</h1>
+      <p class="lede">Each persona has real limits: vision, input method, language, patience, trust. You can add your own on the Personas page.</p>
+      <ul class="onb-personas">
+        {% for p in personas %}{% set t = p.traits %}
+        <li>
+          {{ av(p, "lg") }}
+          <div>
+            <b>{{ p.name }}, {{ p.age }}</b>
+            <span class="arch">{{ p.archetype }}</span>
+            <p>{{ p.summary.split(". ")[0] }}.</p>
+            <span class="traits">
+              {% if p.emulation.zoom and p.emulation.zoom != 1 %}<span class="chip">{{ (p.emulation.zoom * 100)|int }}% zoom</span>{% endif %}
+              {% if t.vision != "typical" %}<span class="chip">{{ t.vision|capitalize }} vision</span>{% endif %}
+              {% if t.input == "keyboard" %}<span class="chip">Keyboard only</span>{% endif %}
+              {% if t.language != "native" %}<span class="chip">Second-language English</span>{% endif %}
+              {% if t.dexterity != "typical" %}<span class="chip">Reduced dexterity</span>{% endif %}
+              <span class="chip line">Patience {{ t.patience }}</span>
+            </span>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    {# ---------------------------------------------------------- 4 run #}
+    <section class="onb-pane" data-pane="3" {% if step != 3 %}hidden{% endif %} aria-labelledby="h3">
+      <h1 id="h3">Three steps to your first findings</h1>
+      <p class="lede">A six-person run on a demo app takes about ten seconds with the rule engine.</p>
+      <ol class="howto">
+        <li><span class="n num">1</span><div><h3>Choose what to test</h3><p>Pick one of three demo apps with planted problems, or enter your own URL and describe the task, like “book an appointment”.</p></div></li>
+        <li><span class="n num">2</span><div><h3>Choose who tests it</h3><p>Select personas. Each gets its own browser, set to their zoom level, input method and language.</p></div></li>
+        <li><span class="n num">3</span><div><h3>Watch, then review</h3><p>See each person's screen and thoughts live. Then accept or reject findings, replay any step, compare v1 with v2, and export to Jira.</p></div></li>
+      </ol>
+      <div class="note">Every demo app has a fixed version. Running both and comparing them is the quickest way to see what {{ PRODUCT_NAME }} catches.</div>
+    </section>
+
+    {# ---------------------------------------------------------- 5 model #}
+    <section class="onb-pane" data-pane="4" {% if step != 4 %}hidden{% endif %} aria-labelledby="h4">
+      <h1 id="h4">Connect a model, or start without one</h1>
+      <p class="lede">Without a key, personas run on the built-in rule engine: fast, repeatable, and good at the problems the demo apps plant. With an OpenAI or Gemini key, personas reason about each screen, see screenshots, and the analyst explains findings in plain language.</p>
+      <form method="post" action="/welcome/done" class="onb-final">
+        <div class="engine-cmp">
+          <div><h3>Rule engine</h3><p class="muted">Deterministic. Free. Best for known patterns and regression checks.</p></div>
+          <div><h3>AI personas</h3><p class="muted">Handles unfamiliar sites, writes think-aloud in each persona's voice, and explains every finding.</p></div>
+        </div>
+        <div class="field"><span class="label" id="wp-l">Provider</span>
+          <div class="seg" role="radiogroup" aria-labelledby="wp-l">
+            <label><input type="radio" name="provider" value="openai" {% if ai_provider != "Google Gemini" %}checked{% endif %}><span>OpenAI</span></label>
+            <label><input type="radio" name="provider" value="gemini" {% if ai_provider == "Google Gemini" %}checked{% endif %}><span>Google Gemini</span></label>
+          </div>
+        </div>
+        <div class="field" style="max-width:520px">
+          <label for="k">API key <span class="muted" style="font-weight:400">(optional)</span></label>
+          <input id="k" name="api_key" type="password" autocomplete="off" placeholder="{{ ('Connected to ' ~ ai_provider) if ai_ready else 'Paste a key, or leave empty' }}">
+          <span class="hint">Stored encrypted on this server. You can change it any time in Settings.</span>
+        </div>
+        <div class="actions">
+          <button class="btn primary big" name="next" value="/new?app_id=larder&v=v1" type="submit">Run the Larder demo</button>
+          <button class="btn big" name="next" value="/" type="submit">Go to the overview</button>
+        </div>
+      </form>
+    </section>
+
+    <footer class="onb-foot">
+      <a class="btn" href="/welcome?step={{ [step - 1, 0]|max }}" data-prev {% if step == 0 %}hidden{% endif %}>Back</a>
+      <span class="onb-count num" aria-live="polite" data-count>Step {{ step + 1 }} of {{ steps|length }}</span>
+      <a class="btn primary" href="/welcome?step={{ [step + 1, 4]|min }}" data-next {% if step == 4 %}hidden{% endif %}>Next</a>
+    </footer>
+  </main>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/welcome.js?v=1"></script>{% endblock %}

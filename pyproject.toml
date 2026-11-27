@@ -1,0 +1,19 @@
+[project]
+name = "personatrace"
+version = "1.0.0"
+description = "AI persona-based UX testing: simulated people use your product and report where and why they struggle."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["e2e: drives real browsers against the bundled demo apps"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+extend-exclude = ["demo_apps/templates"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "B008", "B023"]  # B023: closures are called within their own loop iteration

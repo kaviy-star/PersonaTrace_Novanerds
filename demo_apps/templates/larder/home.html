@@ -1,0 +1,14 @@
+{% extends "larder/base.html" %}{% from "larder/_art.html" import art %}
+{% block main %}
+<h1>Things for a slower kitchen</h1>
+<p style="max-width:52ch">Small-batch homeware from makers we know by name. Free delivery over £60.</p>
+<div class="grid">
+{% for p in products %}
+  <a class="card" href="{{ base }}/product/{{ p.slug }}">
+    {{ art(p) }}
+    <h3>{{ p.name }}</h3>
+    <div class="price">{{ money(p.price) }}</div>
+  </a>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_ui.html" import av %}
+{% block title %}Personas | {{ PRODUCT_NAME }}{% endblock %}
+{% block main %}
+<header class="pagehead"><div><h1>Personas</h1><p class="lede">Each persona combines goals and behaviours with physical limits the agent enforces: what they can see, reach and understand, and how long they'll put up with friction.</p></div><a class="btn primary" href="#add">Add a persona</a></header>
+<div class="plib">
+{% for p in personas %}{% set t = p.traits %}
+  <article class="pcard" id="{{ p.id }}">
+    <div class="who">{{ av(p, "xl") }}<div><h3>{{ p.name }}, {{ p.age }}</h3><div class="muted">{{ p.archetype }}{% if p.custom %} (custom){% endif %}</div></div></div>
+    <p class="bio">{{ p.summary }}</p>
+    {% if p.goals %}<div><h4>Goals</h4><ul>{% for g in p.goals %}<li>{{ g }}</li>{% endfor %}</ul></div>{% endif %}
+    {% if p.frustrations %}<div><h4>Frustrated by</h4><ul>{% for g in p.frustrations %}<li>{{ g }}</li>{% endfor %}</ul></div>{% endif %}
+    <dl class="kv">
+      <dt>Vision</dt><dd>{{ {"typical": "Typical", "aging": "Aging, needs higher contrast", "low": "Low vision, can't see under 2.2:1 contrast"}[t.vision] }}</dd>
+      <dt>Input</dt><dd>{{ "Keyboard only (Tab, Enter, Space)" if t.input == "keyboard" else "Mouse or trackpad" }}</dd>
+      <dt>Hands</dt><dd>{{ "Tremor, misses targets under 36px" if t.dexterity == "reduced" else "Typical" }}</dd>
+      <dt>English</dt><dd>{{ {"native": "Native", "fluent": "Fluent", "intermediate": "Intermediate, trips on jargon"}[t.language] }}</dd>
+      <dt>Browser</dt><dd>{{ p.emulation.width }}&times;{{ p.emulation.height }} at {{ (p.emulation.zoom * 100)|int }}% zoom</dd>
+      <dt>Patience</dt><dd>{{ t.patience }} of 12{% if t.skims %}, skims{% endif %}</dd>
+      <dt>Reading</dt><dd>{{ t.reading_wpm }} words a minute</dd>
+    </dl>
+    {% if p.custom %}<form method="post" action="/personas/{{ p.id }}/delete" onsubmit="return confirm('Delete this persona?')"><button class="btn ghost danger" type="submit">Delete persona</button></form>{% endif %}
+  </article>
+{% endfor %}
+</div>
+
+<section class="panel pbody section" id="add">
+  <h2>Add a persona</h2>
+  <p class="muted" style="margin:6px 0 20px">Describe someone your team designs for. The traits below decide how the agent perceives each page.</p>
+  <form method="post" action="/personas">
+    <div class="form-grid">
+      <div class="field"><label for="pn">Name</label><input id="pn" name="name" type="text" required placeholder="Amara Diallo"></div>
+      <div class="field"><label for="pa">Age</label><input id="pa" name="age" type="number" min="12" max="100" value="38"></div>
+      <div class="field"><label for="par">Description</label><input id="par" name="archetype" type="text" placeholder="Screen reader user"></div>
+      <div class="field"><label for="pc">Colour</label><input id="pc" name="color" type="text" value="#3F6E8C"></div>
+    </div>
+    <div class="field"><label for="ps">Background</label><textarea id="ps" name="summary" placeholder="Who they are and how they use the web."></textarea></div>
+    <div class="grid2">
+      <div class="field"><label for="pg">Goals</label><div class="hint">One per line</div><textarea id="pg" name="goals"></textarea></div>
+      <div class="field"><label for="pf">Frustrations</label><div class="hint">One per line</div><textarea id="pf" name="frustrations"></textarea></div>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label for="tv">Vision</label><select id="tv" name="vision"><option value="typical">Typical</option><option value="aging">Aging</option><option value="low">Low vision</option></select></div>
+      <div class="field"><label for="ti">Input</label><select id="ti" name="input"><option value="mouse">Mouse</option><option value="keyboard">Keyboard only</option></select></div>
+      <div class="field"><label for="td">Hands</label><select id="td" name="dexterity"><option value="typical">Typical</option><option value="reduced">Tremor or reduced dexterity</option></select></div>
+      <div class="field"><label for="tl">English</label><select id="tl" name="language"><option value="native">Native</option><option value="fluent">Fluent</option><option value="intermediate">Intermediate</option></select></div>
+      <div class="field"><label for="tt">Tech confidence</label><select id="tt" name="tech"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
+      <div class="field"><label for="tz">Browser zoom</label><select id="tz" name="zoom"><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></div>
+      <div class="field"><label for="tp">Patience (1 to 12)</label><input id="tp" name="patience" type="number" min="1" max="12" value="9"></div>
+      <div class="field"><label for="tw">Reading speed (wpm)</label><input id="tw" name="reading_wpm" type="number" min="60" max="600" value="220"></div>
+    </div>
+    <label style="display:flex;gap:10px;align-items:center;margin-bottom:20px"><input type="checkbox" name="skims" value="1" style="width:18px;height:18px"> Skims instead of reading</label>
+    <button class="btn primary" type="submit">Save persona</button>
+  </form>
+</section>
+{% endblock %}

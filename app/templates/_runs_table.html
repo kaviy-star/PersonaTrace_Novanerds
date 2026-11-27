@@ -1,0 +1,18 @@
+{% from "_ui.html" import health, app_logo %}
+{% macro runs_table(cards) -%}
+<table class="runlist">
+  <thead><tr><th>Test run</th><th>Personas</th><th>Health</th><th>Urgent findings</th><th>Engine</th><th>When</th></tr></thead>
+  <tbody>
+  {% for c in cards %}{% set r = c.run %}{% set s = c.summary %}
+    <tr>
+      <td class="t"><div class="tl">{{ app_logo(r, 30) }}<div><a href="/runs/{{ r.id }}">{{ r.label }}</a><div class="muted small">{% for j in r.journey_defs %}{{ j.name }}{% endfor %}</div></div></div></td>
+      <td><span class="dots" aria-label="{{ s.completed or 0 }} of {{ c.dots|length }} completed">{% for d in c.dots %}<i class="{{ d.status }}" style="--c: {{ d.persona.color if d.persona else '#999' }}" title="{{ d.persona.name if d.persona else '' }}: {{ d.status }}"></i>{% endfor %}</span></td>
+      <td>{% if r.status == "completed" %}{{ health(s.health) }}{% else %}<span class="muted">{{ STATUS_LABEL.get(r.status, r.status) }}{% if r.status == "running" %} {{ r.progress.done }}/{{ r.progress.total }}{% endif %}</span>{% endif %}</td>
+      <td>{% if r.status == "completed" %}{% set pc = s.priority_counts %}{% if pc.P0 %}<span class="pri P0">{{ pc.P0 }}</span>{% endif %} {% if pc.P1 %}<span class="pri P1">{{ pc.P1 }}</span>{% endif %}{% if not pc.P0 and not pc.P1 %}<span class="muted">None</span>{% endif %}{% endif %}</td>
+      <td class="muted small">{{ "AI (" ~ r.model ~ ")" if r.mode == "ai" else "Rule engine" }}</td>
+      <td class="muted small">{{ ago(r.created_at) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{%- endmacro %}

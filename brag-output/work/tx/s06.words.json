@@ -1,0 +1,290 @@
+[
+  {
+    "text": "Behind",
+    "start": 0.04,
+    "end": 0.47,
+    "id": "w0"
+  },
+  {
+    "text": "the",
+    "start": 0.55,
+    "end": 0.78,
+    "id": "w1"
+  },
+  {
+    "text": "screen,",
+    "start": 0.78,
+    "end": 1.47,
+    "id": "w2"
+  },
+  {
+    "text": "six",
+    "start": 1.47,
+    "end": 1.73,
+    "id": "w3"
+  },
+  {
+    "text": "AI",
+    "start": 1.73,
+    "end": 1.9,
+    "id": "w4"
+  },
+  {
+    "text": "agents",
+    "start": 1.9,
+    "end": 2.4,
+    "id": "w5"
+  },
+  {
+    "text": "work",
+    "start": 2.48,
+    "end": 2.61,
+    "id": "w6"
+  },
+  {
+    "text": "together",
+    "start": 2.72,
+    "end": 3.11,
+    "id": "w7"
+  },
+  {
+    "text": "as",
+    "start": 3.13,
+    "end": 3.24,
+    "id": "w8"
+  },
+  {
+    "text": "one",
+    "start": 3.24,
+    "end": 3.44,
+    "id": "w9"
+  },
+  {
+    "text": "land",
+    "start": 3.44,
+    "end": 3.68,
+    "id": "w10"
+  },
+  {
+    "text": "graph.",
+    "start": 3.68,
+    "end": 4.68,
+    "id": "w11"
+  },
+  {
+    "text": "The",
+    "start": 4.72,
+    "end": 4.88,
+    "id": "w12"
+  },
+  {
+    "text": "orchestrator",
+    "start": 4.88,
+    "end": 5.56,
+    "id": "w13"
+  },
+  {
+    "text": "fans",
+    "start": 5.83,
+    "end": 5.96,
+    "id": "w14"
+  },
+  {
+    "text": "out",
+    "start": 5.96,
+    "end": 6.15,
+    "id": "w15"
+  },
+  {
+    "text": "a",
+    "start": 6.15,
+    "end": 6.23,
+    "id": "w16"
+  },
+  {
+    "text": "branch",
+    "start": 6.23,
+    "end": 6.63,
+    "id": "w17"
+  },
+  {
+    "text": "for",
+    "start": 6.63,
+    "end": 6.83,
+    "id": "w18"
+  },
+  {
+    "text": "every",
+    "start": 6.83,
+    "end": 7.17,
+    "id": "w19"
+  },
+  {
+    "text": "persona.",
+    "start": 7.17,
+    "end": 7.9,
+    "id": "w20"
+  },
+  {
+    "text": "The",
+    "start": 7.94,
+    "end": 8.11,
+    "id": "w21"
+  },
+  {
+    "text": "auditor",
+    "start": 8.11,
+    "end": 8.61,
+    "id": "w22"
+  },
+  {
+    "text": "checks",
+    "start": 8.61,
+    "end": 8.78,
+    "id": "w23"
+  },
+  {
+    "text": "each",
+    "start": 9.05,
+    "end": 9.32,
+    "id": "w24"
+  },
+  {
+    "text": "page",
+    "start": 9.36,
+    "end": 9.6,
+    "id": "w25"
+  },
+  {
+    "text": "for",
+    "start": 9.6,
+    "end": 9.81,
+    "id": "w26"
+  },
+  {
+    "text": "accessibility.",
+    "start": 9.81,
+    "end": 10.99,
+    "id": "w27"
+  },
+  {
+    "text": "The",
+    "start": 11.04,
+    "end": 11.23,
+    "id": "w28"
+  },
+  {
+    "text": "UX",
+    "start": 11.23,
+    "end": 11.38,
+    "id": "w29"
+  },
+  {
+    "text": "analyst",
+    "start": 11.38,
+    "end": 11.88,
+    "id": "w30"
+  },
+  {
+    "text": "turns",
+    "start": 12.16,
+    "end": 12.32,
+    "id": "w31"
+  },
+  {
+    "text": "signals",
+    "start": 12.32,
+    "end": 12.87,
+    "id": "w32"
+  },
+  {
+    "text": "into",
+    "start": 12.87,
+    "end": 13.17,
+    "id": "w33"
+  },
+  {
+    "text": "prioritized",
+    "start": 13.17,
+    "end": 14.04,
+    "id": "w34"
+  },
+  {
+    "text": "findings.",
+    "start": 14.04,
+    "end": 14.94,
+    "id": "w35"
+  },
+  {
+    "text": "A",
+    "start": 14.98,
+    "end": 15,
+    "id": "w36"
+  },
+  {
+    "text": "reviewer",
+    "start": 15,
+    "end": 15.52,
+    "id": "w37"
+  },
+  {
+    "text": "checks",
+    "start": 15.52,
+    "end": 15.82,
+    "id": "w38"
+  },
+  {
+    "text": "every",
+    "start": 16.09,
+    "end": 16.23,
+    "id": "w39"
+  },
+  {
+    "text": "explanation",
+    "start": 16.23,
+    "end": 16.93,
+    "id": "w40"
+  },
+  {
+    "text": "against",
+    "start": 16.94,
+    "end": 17.35,
+    "id": "w41"
+  },
+  {
+    "text": "the",
+    "start": 17.42,
+    "end": 17.55,
+    "id": "w42"
+  },
+  {
+    "text": "evidence,",
+    "start": 17.66,
+    "end": 18.28,
+    "id": "w43"
+  },
+  {
+    "text": "and",
+    "start": 18.28,
+    "end": 18.36,
+    "id": "w44"
+  },
+  {
+    "text": "the",
+    "start": 18.36,
+    "end": 18.51,
+    "id": "w45"
+  },
+  {
+    "text": "reporter",
+    "start": 18.51,
+    "end": 18.88,
+    "id": "w46"
+  },
+  {
+    "text": "publishes.",
+    "start": 18.88,
+    "end": 19.52,
+    "id": "w47"
+  }
+]

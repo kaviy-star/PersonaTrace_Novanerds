@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ PRODUCT_NAME }}{% endblock %}</title>
+<link rel="icon" href="/static/mark.svg">
+<link rel="stylesheet" href="/static/css/app.css?v=13">
+{% block head %}{% endblock %}
+</head>
+<body>
+{% from "_ui.html" import icon %}
+<a class="sr-only" href="#main">Skip to content</a>
+{% block shell %}
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="/" aria-label="{{ PRODUCT_NAME }} home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2952E3"/><path d="M7.5 23.5c5.5 0 5-13 11.5-13h4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 4.6"/><circle cx="7.5" cy="23.5" r="3" fill="#FFD98A"/><path d="M21.5 6.5l5 4-5 4z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <b>{{ PRODUCT_NAME }}</b>
+    </a>
+    <nav aria-label="Main">
+      {% for key, label in [("overview","Overview"),("new","New test"),("runs","Test runs"),("compare","Compare"),("personas","Personas"),("apps","Demo apps"),("-",""),("architecture","How it works"),("settings","Settings")] %}
+      {% if key == "-" %}<span class="navsep" role="presentation"></span>{% else %}
+      <a href="{{ '/' if key == 'overview' else '/' ~ key }}" {% if nav == key %}aria-current="page"{% endif %}>{{ icon(key) }}<span>{{ label }}</span></a>
+      {% endif %}{% endfor %}
+    </nav>
+    <div class="gap"></div>
+    <div class="engine-pill {% if ai_ready %}on{% endif %}">
+      <strong><span class="dot"></span>{% if ai_ready %}AI personas on{% else %}Rule engine only{% endif %}</strong>
+      {% if ai_ready %}Personas reason with {{ ai_provider }} and see each screen.{% else %}<a href="/settings">Add an OpenAI or Gemini key</a> so personas can reason about what they see.{% endif %}
+    </div>
+  </aside>
+  <main class="content" id="main">
+    <div class="wrap">{% block main %}{% endblock %}</div>
+  </main>
+</div>
+{% endblock %}
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/static/js/app.js?v=4"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

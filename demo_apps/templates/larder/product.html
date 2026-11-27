@@ -1,0 +1,21 @@
+{% extends "larder/base.html" %}{% from "larder/_art.html" import art %}
+{% block title %}{{ p.name }} | Larder & Co.{% endblock %}
+{% block main %}
+<div class="two">
+  {{ art(p) }}
+  <div>
+    <h1>{{ p.name }}</h1>
+    <p class="price" style="font-size:20px">{{ money(p.price) }}</p>
+    <p>{{ p.blurb }}</p>
+    <form method="post" action="{{ base }}/basket/add">
+      <input type="hidden" name="slug" value="{{ p.slug }}">
+      {% if fixed %}
+        <button class="btn" type="submit">Add to basket</button>
+      {% else %}
+        <button type="submit" style="background:#f7f7f7;color:#c4c4c4;border:1px solid #efefef;height:28px;padding:0 10px;font-size:12px;border-radius:2px;cursor:pointer;">Add to basket</button>
+      {% endif %}
+    </form>
+    <p style="font-size:14px;color:#6B6A63;margin-top:28px">Ships in 2–3 working days.</p>
+  </div>
+</div>
+{% endblock %}

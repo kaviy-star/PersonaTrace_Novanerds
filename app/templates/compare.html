@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_ui.html" import av, outcome, tracks, legend %}
+{% block title %}Compare | {{ PRODUCT_NAME }}{% endblock %}
+{% block main %}
+<header class="pagehead"><div><h1>Compare two runs</h1><p class="lede">See which problems a redesign fixed, which remain, and whether people now get further.</p></div></header>
+<form class="panel pbody" method="get" style="display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end">
+  <div class="field" style="margin:0"><label for="ca">Before</label><select id="ca" name="a">{% for r in runs %}<option value="{{ r.id }}" {% if a and r.id == a.id %}selected{% endif %}>{{ r.label }}, {{ ago(r.created_at) }}</option>{% endfor %}</select></div>
+  <div class="field" style="margin:0"><label for="cb">After</label><select id="cb" name="b">{% for r in runs %}<option value="{{ r.id }}" {% if b and r.id == b.id %}selected{% endif %}>{{ r.label }}, {{ ago(r.created_at) }}</option>{% endfor %}</select></div>
+  <button class="btn primary" type="submit">Compare</button>
+</form>
+
+{% if cmp %}
+<section class="panel pbody section cmp-head">
+  <div><div class="muted small">Before</div><a href="/runs/{{ a.id }}" style="font-weight:650;font-size:18px">{{ a.label }}</a><div class="cmp-score num">{{ cmp.ha }}</div><div class="muted small">{{ a.summary.completed }} of {{ a.summary.total }} completed, {{ a.summary.findings }} findings</div></div>
+  <div class="cmp-arrow" aria-hidden="true">&rarr;</div>
+  <div><div class="muted small">After</div><a href="/runs/{{ b.id }}" style="font-weight:650;font-size:18px">{{ b.label }}</a><div class="cmp-score num" style="color: {{ 'var(--ok)' if cmp.hb >= cmp.ha else 'var(--bad)' }}">{{ cmp.hb }}</div><div class="muted small">{{ b.summary.completed }} of {{ b.summary.total }} completed, {{ b.summary.findings }} findings</div></div>
+</section>
+
+<section class="section">
+  <div class="shead"><h2>Who got through</h2>{{ legend() }}</div>
+  <div class="grid2">
+    <div class="panel pbody"><h4 style="margin-bottom:12px">Before: {{ a.label }}</h4>{% for m in ma %}{{ tracks(m, a, compact=True) }}{% endfor %}</div>
+    <div class="panel pbody"><h4 style="margin-bottom:12px">After: {{ b.label }}</h4>{% for m in mb %}{{ tracks(m, b, compact=True) }}{% endfor %}</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shead"><h2>Findings</h2></div>
+  <div class="cols3">
+    <div class="panel pbody"><h3 style="color:var(--ok)">Resolved <span class="num">{{ cmp.resolved|length }}</span></h3><p class="muted small" style="margin:4px 0 14px">In the before run, gone in the after run.</p>
+      <ul class="flist">{% for f in cmp.resolved %}<li><span class="pri {{ f.priority }}">{{ f.priority }}</span><span>{{ f.title }}</span></li>{% else %}<li class="muted">None</li>{% endfor %}</ul></div>
+    <div class="panel pbody"><h3>Still there <span class="num">{{ cmp.persisting|length }}</span></h3><p class="muted small" style="margin:4px 0 14px">Found in both runs.</p>
+      <ul class="flist">{% for x, y in cmp.persisting %}<li><span class="pri {{ y.priority }}">{{ y.priority }}</span><span>{{ y.title }}{% if x.priority != y.priority %} <span class="muted small">(was {{ x.priority }})</span>{% endif %}</span></li>{% else %}<li class="muted">None</li>{% endfor %}</ul></div>
+    <div class="panel pbody"><h3 style="color:var(--bad)">New <span class="num">{{ cmp.new|length }}</span></h3><p class="muted small" style="margin:4px 0 14px">Only in the after run.</p>
+      <ul class="flist">{% for f in cmp.new %}<li><span class="pri {{ f.priority }}">{{ f.priority }}</span><span>{{ f.title }}</span></li>{% else %}<li class="muted">None</li>{% endfor %}</ul></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shead"><h2>Per persona</h2></div>
+  <div class="panel pbody">
+  {% for r in cmp.rows %}
+    <div class="delta-row">
+      <div>{% if r.persona %}<div class="who">{{ av(r.persona) }}<div><div class="n">{{ r.persona.name }}</div><div class="a">{{ r.persona.archetype }}</div></div></div>{% endif %}</div>
+      <div>{% if r.a %}{{ outcome(r.a.status) }} <span class="muted small">{{ r.a.steps }} steps, {{ fmt_secs(r.a.est_seconds) }}{% if r.a.status != "completed" %}. {{ r.a.reason }}{% endif %}</span>{% else %}<span class="muted">Not in this run</span>{% endif %}</div>
+      <div>{% if r.b %}{{ outcome(r.b.status) }} <span class="muted small">{{ r.b.steps }} steps, {{ fmt_secs(r.b.est_seconds) }}{% if r.b.status != "completed" %}. {{ r.b.reason }}{% endif %}</span>{% else %}<span class="muted">Not in this run</span>{% endif %}</div>
+    </div>
+  {% endfor %}
+  </div>
+</section>
+{% elif runs|length < 2 %}
+<div class="panel empty section"><h3>You need two completed runs to compare</h3><p style="margin:0 auto">Run a demo app on v1, then again on v2.</p><p style="margin:18px auto 0"><a class="btn primary" href="/new">Set up a test</a></p></div>
+{% endif %}
+{% endblock %}

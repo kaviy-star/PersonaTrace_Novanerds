@@ -1,0 +1,25 @@
+{% extends "citycare/base.html" %}
+{% block title %}Book: your details | CityCare{% endblock %}
+{% block main %}
+{% if fixed %}<div class="steps">Step 3 of 3</div><h1>Your details</h1>{% else %}<h1>Patient information</h1>{% endif %}
+{% if error %}<div {% if fixed %}role="alert" style="border-left:4px solid #B3261E;padding:10px 14px;background:#FBEAE9;margin-bottom:18px"{% else %}class="error" style="color:#d33;font-size:12px;margin-bottom:12px"{% endif %}>{{ error }}</div>{% endif %}
+<form method="post" action="{{ base }}/book/details" novalidate>
+  {% if fixed %}
+    {% for name, label, type, ac, hint in [("name","Full name","text","name",""),("dob","Date of birth","date","bday",""),("phone","Mobile number","tel","tel","We'll text you a reminder the day before"),("nhs","NHS number (optional)","text","","You'll find it on a prescription or letter from your GP")] %}
+    <div class="field">
+      <label for="f-{{ name }}">{{ label }}</label>
+      {% if hint %}<div class="hint" id="h-{{ name }}">{{ hint }}</div>{% endif %}
+      <input id="f-{{ name }}" name="{{ name }}" type="{{ type }}" autocomplete="{{ ac }}" value="{{ values.get(name,'') }}" {% if errors.get(name) %}aria-invalid="true" aria-describedby="e-{{ name }}"{% elif hint %}aria-describedby="h-{{ name }}"{% endif %}>
+      {% if errors.get(name) %}<div class="msg" id="e-{{ name }}">{{ errors[name] }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    <button class="btn" type="submit">Confirm booking</button>
+  {% else %}
+    <div class="field"><label for="f-name">Name</label><input id="f-name" name="name"></div>
+    <div class="field"><label for="f-dob">DOB</label><input id="f-dob" name="dob" type="date"></div>
+    <div class="field"><label for="f-phone">Tel.</label><input id="f-phone" name="phone"></div>
+    <div class="field"><label for="f-prn">PRN</label><input id="f-prn" name="prn"></div>
+    <button class="btn" type="submit">Next</button>
+  {% endif %}
+</form>
+{% endblock %}

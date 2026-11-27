@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_ui.html" import av, outcome %}
+{% block title %}{{ persona.name }} replay | {{ PRODUCT_NAME }}{% endblock %}
+{% block main %}
+<header class="pagehead">
+  <div>
+    <div class="crumbs"><a href="/runs">Test runs</a> / <a href="/runs/{{ run.id }}">{{ run.label }}</a></div>
+    <h1>{{ persona.name.split()[0] }} tries to {{ journey.goal }}</h1>
+    <div class="runhead-meta">
+      {% if sess.status == "completed" %}<span class="chip ok">Completed</span>{% else %}<span class="chip bad">Abandoned: {{ sess.reason }}</span>{% endif %}
+      <span class="chip">{{ sess.steps }} steps</span>
+      <span class="chip">About {{ fmt_secs(sess.est_seconds) }} for a real person</span>
+      <span class="chip line">{{ (persona.emulation.zoom * 100)|int }}% zoom, {{ persona.traits.input }}</span>
+    </div>
+  </div>
+  <nav class="actions" aria-label="Other personas in this run">
+    {% for o in sessions if o.journey_id == sess.journey_id %}{% set op = pmap.get(o.persona_id) %}
+      <a href="/runs/{{ run.id }}/sessions/{{ o.id }}" title="{{ op.name }}: {{ o.status }}" {% if o.id == sess.id %}aria-current="page" style="outline:2.5px solid var(--ink);outline-offset:2px;border-radius:50%"{% endif %}>{{ av(op, "") }}</a>
+    {% endfor %}
+  </nav>
+</header>
+
+{% if not steps %}<div class="panel empty"><h3>No steps recorded</h3></div>{% else %}
+<div class="replay">
+  <div class="stage-view">
+    <div class="screen">
+      <div class="chrome"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="addr" id="addr"></span></div>
+      <div class="frame"><img id="shot" alt=""><div class="hl" id="hl" hidden></div></div>
+    </div>
+    <div class="player">
+      <button class="btn" type="button" id="prev" aria-label="Previous step">&larr;</button>
+      <button class="btn primary" type="button" id="play" style="min-width:84px">Play</button>
+      <button class="btn" type="button" id="next" aria-label="Next step">&rarr;</button>
+      <div class="scrub" id="scrub" role="group" aria-label="Steps"></div>
+    </div>
+    <div class="stepinfo"><span id="stepno" class="num"></span><span id="stepact"></span></div>
+  </div>
+
+  <aside>
+    <div class="persona-card" style="margin-bottom:18px">{{ av(persona, "xl") }}<div><div style="font-weight:650;font-size:17px">{{ persona.name }}, {{ persona.age }}</div><div class="muted small">{{ persona.archetype }}</div></div></div>
+    <p class="small muted" style="margin-bottom:16px">{{ persona.summary }}</p>
+    <div class="gauges">
+      <div class="gauge"><div class="k">Patience left</div><div class="v num" id="g-pat"></div><div class="meter"><i id="g-pat-bar"></i></div></div>
+      <div class="gauge"><div class="k">Confidence</div><div class="v num" id="g-sen"></div><div class="meter"><i id="g-sen-bar"></i></div></div>
+    </div>
+    <h3 style="margin:0 0 8px">Think-aloud</h3>
+    <ol class="transcript" id="transcript" style="list-style:none;margin:0;padding:0"></ol>
+  </aside>
+</div>
+
+{% if findings %}
+<section class="section">
+  <div class="shead"><h2>Findings from this session</h2><a href="/runs/{{ run.id }}#findings">All findings</a></div>
+  <div class="panel pbody"><ul class="flist">{% for f in findings %}<li><span class="pri {{ f.priority }}">{{ f.priority }}</span><a href="/runs/{{ run.id }}#f-{{ f.id }}">{{ f.title }}</a></li>{% endfor %}</ul></div>
+</section>
+{% endif %}
+<script type="application/json" id="steps-data">{{ steps|tojson }}</script>
+<script>window.REPLAY_START = {{ start_step|int }};</script>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="/static/js/replay.js?v=3"></script>{% endblock %}

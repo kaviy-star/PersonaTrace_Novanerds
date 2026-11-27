@@ -1,0 +1,12 @@
+{% extends "citycare/base.html" %}
+{% block main %}
+<h1>Care close to home</h1>
+<p style="font-size:18px;max-width:50ch;line-height:1.55">GP appointments, blood tests and vaccinations at six clinics across the city. Most appointments are available within three days.</p>
+{% if fixed %}<p><a class="btn" href="{{ base }}/book/service">Book an appointment</a></p>
+{% else %}<p style="color:#6A5652">For appointments call 0300 123 4567 (8am–6pm).</p>{% endif %}
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin-top:40px">
+  <div><h3>GP consultations</h3><p>In person or by video call.</p></div>
+  <div><h3>Blood tests</h3><p>Results in 2–5 working days.</p></div>
+  <div><h3>Vaccinations</h3><p>Flu, travel and COVID-19.</p></div>
+</div>
+{% endblock %}

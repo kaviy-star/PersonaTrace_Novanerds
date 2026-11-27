@@ -1,0 +1,16 @@
+{% extends "fernbank/base.html" %}
+{% block main %}
+<section class="hero">
+  <div>
+    <h1>A current account that grows with you</h1>
+    <p>No monthly fee, instant spending notifications and savings pots that round up every purchase.</p>
+    <a class="btn" href="{{ base }}/signup">Open an account</a>
+  </div>
+  <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' rx='24' fill='%23EAF1F8'/><rect x='70' y='70' width='260' height='160' rx='18' fill='%2310243F'/><rect x='95' y='170' width='120' height='14' rx='7' fill='%232E7D5B'/><circle cx='290' cy='110' r='18' fill='%23F2B705'/></svg>" {% if fixed %}alt="A Fernbank debit card"{% endif %} style="width:100%;height:auto">
+</section>
+<section class="perks">
+  <div><h3>Spend abroad</h3><p>No fees on card payments in 150 currencies.</p></div>
+  <div><h3>Savings pots</h3><p>Up to 4.1% AER, paid monthly.</p></div>
+  <div><h3>Protected</h3><p>Eligible deposits covered up to £85,000.</p></div>
+</section>
+{% endblock %}

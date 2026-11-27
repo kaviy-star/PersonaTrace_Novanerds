@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_ui.html" import tracks, legend, icon %}
+{% from "_runs_table.html" import runs_table %}
+{% block main %}
+{% if latest %}{% set s = latest.summary %}
+  <header class="pagehead">
+    <div>
+      <div class="crumbs">Latest test run: <a href="/runs/{{ latest.id }}">{{ latest.label }}</a>, {{ ago(latest.created_at) }}</div>
+      {% set jn = latest.journey_defs[0].name %}
+      <h1>{{ s.completed }} of {{ s.total }} people managed to {{ (jn[0]|lower ~ jn[1:]) if latest.journey_defs|length == 1 else "finish their journeys" }}</h1>
+      <p class="lede">{{ s.text }}</p>
+    </div>
+    <div class="actions">
+      <a class="btn" href="/runs/{{ latest.id }}">Review findings</a>
+      <a class="btn primary" href="/new">New test</a>
+    </div>
+  </header>
+  <section class="panel">
+    <div class="phead"><h3>Journey tracks</h3>{{ legend() }}</div>
+    <div class="pbody">{% for m in matrix %}{{ tracks(m, latest) }}{% endfor %}</div>
+  </section>
+{% else %}
+  <section class="panel hero-empty">
+    <div>
+      <h1>See where people get stuck before they do</h1>
+      <p class="lede" style="margin-top:16px">{{ PRODUCT_NAME }} sends simulated people through your product: an older adult at 150% zoom, a keyboard-only user, a non-native speaker, someone in a hurry. Each one thinks aloud, struggles where they would struggle, and leaves where they would leave.</p>
+    </div>
+    <div class="starts">
+      <a class="start" href="/new?app_id=larder&v=v1"><span class="ic">{{ icon("store") }}</span><span><b>Test a demo app</b><span>Three small apps with known UX problems, plus fixed versions to compare.</span></span></a>
+      <a class="start" href="/new#target-url"><span class="ic">{{ icon("link") }}</span><span><b>Test your own URL</b><span>Point personas at a staging site and describe the task.</span></span></a>
+    </div>
+  </section>
+{% endif %}
+
+<section class="section">
+  <div class="shead"><h2>Recent test runs</h2>{% if runs %}<a href="/runs">All runs</a>{% endif %}</div>
+  {% if runs %}<div class="panel" style="padding:10px 12px 4px">{{ runs_table(runs[:8]) }}</div>
+  {% else %}<div class="panel empty"><h3>No test runs yet</h3><p style="margin:0 auto">Start with the Larder &amp; Co. store. Six personas take about 20 seconds.</p><p style="margin:18px auto 0"><a class="btn primary" href="/new">Set up a test</a></p></div>{% endif %}
+</section>
+{% endblock %}

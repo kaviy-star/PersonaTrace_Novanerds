@@ -1,0 +1,39 @@
+<!doctype html>
+<html{% if fixed %} lang="en"{% endif %}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Fernbank{% endblock %}</title>
+<style>
+  :root { --navy:#10243F; --fern:#2E7D5B; --sky:#EAF1F8; --line:#D7DFE8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: "Avenir Next", Avenir, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--navy); background:#fff; }
+  {% if not fixed %}*:focus { outline: none !important; }{% else %}:focus-visible { outline: 3px solid #F2B705; outline-offset: 2px; }{% endif %}
+  header { display:flex; justify-content:space-between; align-items:center; padding: 16px 6vw; border-bottom: 1px solid var(--line); }
+  .logo { font-weight: 700; font-size: 20px; color: var(--navy); text-decoration:none; display:flex; gap:8px; align-items:center; }
+  header nav a { margin-left: 20px; color: var(--navy); text-decoration:none; font-size: 15px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 40px 6vw 80px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding: 0 28px; border-radius: 24px; background: var(--fern); color:#fff; font-size:16px; font-weight:600; border:0; text-decoration:none; cursor:pointer; }
+  .hero { display:grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items:center; }
+  .hero h1 { font-size: clamp(32px, 5vw, 56px); line-height:1.05; margin: 0 0 16px; letter-spacing:-.02em; }
+  .hero p { font-size: 18px; line-height:1.55; color:#3B4A5E; max-width: 46ch; }
+  .perks { display:grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 56px; }
+  .perks div { border-top: 3px solid var(--fern); padding-top: 12px; }
+  .form { max-width: 520px; }
+  .field { margin-bottom: 20px; }
+  .field label { display:block; margin-bottom:6px; font-size:15px; font-weight:600; }
+  .field input { width:100%; height:46px; border:1px solid #A9B4C2; border-radius:8px; padding: 0 12px; font-size:16px; }
+  .hint { font-size: 14px; color:#4B5A6E; margin: -2px 0 6px; }
+  .msg { color:#B3261E; font-size:14px; margin-top:6px; }
+  .field.err input { border: 2px solid #B3261E; }
+  @media (max-width: 760px) { .hero, .perks { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="{{ base }}/"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#1F4E79"/><g fill="#8FD3A8"><ellipse cx="19.36" cy="33.54" rx="5.25" ry="1.90" transform="rotate(28.0 19.36 33.54)"/><ellipse cx="28.64" cy="33.54" rx="5.25" ry="1.90" transform="rotate(-28.0 28.64 33.54)"/><ellipse cx="20.16" cy="29.30" rx="4.60" ry="1.76" transform="rotate(30.0 20.16 29.30)"/><ellipse cx="28.13" cy="29.30" rx="4.60" ry="1.76" transform="rotate(-30.0 28.13 29.30)"/><ellipse cx="21.23" cy="25.11" rx="3.95" ry="1.62" transform="rotate(32.0 21.23 25.11)"/><ellipse cx="27.93" cy="25.11" rx="3.95" ry="1.62" transform="rotate(-32.0 27.93 25.11)"/><ellipse cx="22.56" cy="20.95" rx="3.30" ry="1.48" transform="rotate(34.0 22.56 20.95)"/><ellipse cx="28.03" cy="20.95" rx="3.30" ry="1.48" transform="rotate(-34.0 28.03 20.95)"/><ellipse cx="24.16" cy="16.84" rx="2.65" ry="1.34" transform="rotate(36.0 24.16 16.84)"/><ellipse cx="28.45" cy="16.84" rx="2.65" ry="1.34" transform="rotate(-36.0 28.45 16.84)"/><ellipse cx="26.02" cy="12.77" rx="2.00" ry="1.20" transform="rotate(38.0 26.02 12.77)"/><ellipse cx="29.18" cy="12.77" rx="2.00" ry="1.20" transform="rotate(-38.0 29.18 12.77)"/><ellipse cx="27.9" cy="10.4" rx="1.5" ry="2.6" transform="rotate(18 27.9 10.4)"/></g><path d="M24 41 C24 32 24.4 21 27.6 11.5" fill="none" stroke="#8FD3A8" stroke-width="1.6" stroke-linecap="round"/></svg>Fernbank</a>
+  <nav><a href="{{ base }}/">Personal</a><a href="{{ base }}/">Business</a><a href="{{ base }}/">Log in</a></nav>
+</header>
+<main>{% block main %}{% endblock %}</main>
+</body>
+</html>

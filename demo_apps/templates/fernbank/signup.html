@@ -1,0 +1,41 @@
+{% extends "fernbank/base.html" %}
+{% block title %}Open an account | Fernbank{% endblock %}
+{% block main %}
+<div class="form">
+  <h1 style="font-size:34px;margin:0 0 8px">Open an account</h1>
+  <p style="color:#3B4A5E;margin:0 0 28px">It takes about three minutes.</p>
+  {% if error %}
+    {% if fixed %}<div role="alert" style="border:2px solid #B3261E;border-radius:8px;padding:12px 16px;margin-bottom:22px"><strong>{{ error }}</strong><ul style="margin:6px 0 0;padding-left:18px">{% for k, m in errors.items() %}<li><a href="#f-{{ k }}">{{ m }}</a></li>{% endfor %}</ul></div>
+    {% else %}<div class="alert-error" style="background:#FDECEC;color:#C62828;padding:10px 14px;border-radius:6px;margin-bottom:22px;font-size:14px">{{ error }}</div>{% endif %}
+  {% endif %}
+  <form method="post" action="{{ base }}/signup" novalidate>
+  {% if fixed %}
+    {% for name, label, type, ac, hint in [("name","Full name","text","name",""),("email","Email address","email","email",""),("password","Create a password","password","new-password","At least 12 characters, including a number and a symbol"),("confirm","Confirm password","password","new-password",""),("dob","Date of birth","date","bday","")] %}
+    <div class="field{% if errors.get(name) %} err{% endif %}">
+      <label for="f-{{ name }}">{{ label }}</label>
+      {% if hint %}<div class="hint" id="h-{{ name }}">{{ hint }}</div>{% endif %}
+      <input id="f-{{ name }}" name="{{ name }}" type="{{ type }}" autocomplete="{{ ac }}" value="{{ values.get(name,'') }}"
+        aria-describedby="{% if hint %}h-{{ name }} {% endif %}{% if errors.get(name) %}e-{{ name }}{% endif %}" {% if errors.get(name) %}aria-invalid="true"{% endif %}>
+      {% if errors.get(name) %}<div class="msg" id="e-{{ name }}">{{ errors[name] }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    <div class="field" style="display:flex;gap:12px;align-items:flex-start">
+      <input type="checkbox" id="f-agree" name="agree" value="yes" style="width:24px;height:24px;margin:0">
+      <label for="f-agree" style="font-weight:400">I agree to the <a href="#">Terms</a> and <a href="#">Privacy Notice</a></label>
+    </div>
+    <button class="btn" type="submit">Create my account</button>
+  {% else %}
+    <div class="field"><label for="f-name" style="color:#a3a3a3">Full name</label><input id="f-name" name="name" value="{{ values.get('name','') }}"></div>
+    <div class="field"><label for="f-email" style="color:#a3a3a3">Email</label><input id="f-email" name="email" value="{{ values.get('email','') }}"></div>
+    <div class="field"><label for="f-password" style="color:#a3a3a3">Password</label><input id="f-password" name="password" type="password"></div>
+    <div class="field"><label for="f-confirm" style="color:#a3a3a3">Repeat password</label><input id="f-confirm" name="confirm" type="password"></div>
+    <div class="field"><input name="dob" placeholder="DD/MM/YYYY" value="{{ values.get('dob','') }}"></div>
+    <div class="field" style="display:flex;gap:6px;align-items:flex-start;font-size:12px;color:#6b7280">
+      <input type="checkbox" id="f-agree" name="agree" value="yes" style="width:12px;height:12px;margin:2px 0 0">
+      <label for="f-agree">I hereby acknowledge and consent to the aforementioned Terms of Service and Privacy Notice, inclusive of all annexes thereto.</label>
+    </div>
+    <button class="btn" type="submit">Submit</button>
+  {% endif %}
+  </form>
+</div>
+{% endblock %}

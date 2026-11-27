@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Larder & Co.{% endblock %}</title>
+<style>
+  :root { --ink:#22261F; --moss:#3D5A40; --oat:#F6F2EA; --line:#E4DED2; --muted:#6B6A63; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Georgia, "Times New Roman", serif; color: var(--ink); background:#fff; }
+  a { color: inherit; }
+  header.top { display:flex; align-items:center; justify-content:space-between; padding: 18px 5vw; border-bottom:1px solid var(--line); background: var(--oat); }
+  .logo { font-size: 22px; letter-spacing:.02em; text-decoration:none; display:flex; gap:10px; align-items:center; }
+  .logo b { font-weight: 700; }
+  nav.top a { font-family: Helvetica, Arial, sans-serif; font-size: 14px; margin-left: 22px; text-decoration:none; }
+  main { padding: 36px 5vw 64px; max-width: 1180px; margin: 0 auto; }
+  h1 { font-weight: 400; font-size: clamp(28px, 4vw, 44px); margin: 0 0 12px; }
+  h2 { font-weight: 400; font-size: 24px; }
+  p, li, label, input, select, button { font-family: Helvetica, Arial, sans-serif; }
+  p { line-height: 1.55; color: #3d3d38; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 28px; margin-top: 28px; }
+  .card { text-decoration:none; display:block; }
+  .art { aspect-ratio: 4/3; border-radius: 4px; display:grid; place-items:center; }
+  .art svg { width: 46%; height:auto; }
+  .card h3 { font-weight: 400; font-size: 18px; margin: 12px 0 4px; }
+  .price { font-family: Helvetica, Arial, sans-serif; color: var(--muted); }
+  .btn { display:inline-flex; align-items:center; justify-content:center; min-height: 48px; padding: 0 26px; background: var(--moss); color:#fff; border:0; border-radius: 3px; font-size: 16px; text-decoration:none; cursor:pointer; }
+  .btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #E0A526; outline-offset: 2px; }
+  .field { margin-bottom: 18px; max-width: 460px; }
+  .field label { display:block; font-size: 15px; margin-bottom: 6px; font-weight: 600; }
+  .field .hint { font-size: 13px; color: var(--muted); margin: -2px 0 6px; }
+  .field input, .field select { width:100%; height: 44px; padding: 0 12px; border:1px solid #9C978C; border-radius: 3px; font-size: 16px; background:#fff; }
+  .field.err input { border-color:#B3261E; border-width:2px; }
+  .field .msg { color:#B3261E; font-size: 14px; margin-top: 6px; }
+  .summary { border:1px solid var(--line); background: var(--oat); padding: 20px 22px; border-radius: 4px; }
+  .summary .row { display:flex; justify-content:space-between; font-family: Helvetica, Arial, sans-serif; padding: 6px 0; }
+  .summary .row.total { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 12px; font-weight: 700; }
+  .two { display:grid; grid-template-columns: 1.3fr 1fr; gap: 48px; align-items:start; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } nav.top a.hide-sm { display:none; } }
+  .steps { font-family: Helvetica, Arial, sans-serif; font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="{{ base }}/"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#3D5A40"/><rect x="16" y="9" width="16" height="5" rx="2" fill="#E9D8B4"/><rect x="18.5" y="14" width="11" height="3" fill="#C9B48B"/><path d="M17 17h14c3.3 0 5 2.2 5 5.5V35c0 2.8-2.2 5-5 5H17c-2.8 0-5-2.2-5-5V22.5c0-3.3 1.7-5.5 5-5.5z" fill="#F3E9D2"/><rect x="16" y="24" width="16" height="9" rx="1.5" fill="#C9A27E"/><path d="M21 26.2v4.6h5.4" fill="none" stroke="#3D5A40" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Larder</b> &amp; Co.</span></a>
+  <nav class="top">
+    <a class="hide-sm" href="{{ base }}/">Shop</a>
+    <a class="hide-sm" href="{{ base }}/">Journal</a>
+    <a href="{{ base }}/basket">Basket ({{ basket|length }})</a>
+  </nav>
+</header>
+<main>{% block main %}{% endblock %}</main>
+</body>
+</html>

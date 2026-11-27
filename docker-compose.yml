@@ -1,0 +1,13 @@
+services:
+  personatrace:
+    build: .
+    ports: ["8765:8765"]
+    env_file: [.env]
+    environment:
+      PERSONA_WORKERS: ${PERSONA_WORKERS:-4}
+      AUDIT_WORKERS: ${AUDIT_WORKERS:-1}
+    volumes: ["personatrace-data:/data"]
+    shm_size: "1gb"          # Chromium needs more than Docker's 64 MB default
+    restart: unless-stopped
+volumes:
+  personatrace-data:

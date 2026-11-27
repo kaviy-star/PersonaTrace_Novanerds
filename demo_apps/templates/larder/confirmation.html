@@ -1,0 +1,7 @@
+{% extends "larder/base.html" %}
+{% block title %}Order confirmed | Larder & Co.{% endblock %}
+{% block main %}
+<h1>Order confirmed</h1>
+<p>Thank you for your order. Your order number is <strong>{{ order_no }}</strong>. We've emailed you a receipt.</p>
+<p><a href="{{ base }}/">Back to the shop</a></p>
+{% endblock %}

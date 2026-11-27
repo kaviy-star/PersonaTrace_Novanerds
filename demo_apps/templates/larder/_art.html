@@ -1,0 +1,12 @@
+{% macro art(p) -%}
+<div class="art" style="background: {{ p.tone }}33;" aria-hidden="true">
+  <svg viewBox="0 0 100 100" fill="none" stroke="{{ p.tone }}" stroke-width="4">
+  {% if p.shape == 'cone' %}<path d="M25 30h50L58 62H42z"/><path d="M38 70h24v14H38z"/>
+  {% elif p.shape == 'fold' %}<path d="M18 30h64v40H18z"/><path d="M18 44h64M18 56h64"/>
+  {% elif p.shape == 'board' %}<rect x="20" y="34" width="54" height="32" rx="6"/><path d="M74 50h10"/>
+  {% elif p.shape == 'glass' %}<path d="M32 26h36l-5 50H37z"/><path d="M34 44h32"/>
+  {% elif p.shape == 'pillar' %}<rect x="36" y="34" width="28" height="44" rx="3"/><path d="M50 22c-4 6 4 8 0 12"/>
+  {% else %}<rect x="28" y="38" width="44" height="40" rx="6"/><path d="M26 32h48v6H26z"/>{% endif %}
+  </svg>
+</div>
+{%- endmacro %}

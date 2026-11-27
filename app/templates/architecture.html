@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% from "_ui.html" import agents_diagram %}
+{% block title %}How it works | {{ PRODUCT_NAME }}{% endblock %}
+{% block main %}
+<header class="pagehead">
+  <div>
+    <h1>How {{ PRODUCT_NAME }} works</h1>
+    <p class="lede">Each test run is a LangGraph state graph with six agents. Each agent has one job, passes its results on through the graph's shared state, and can be scaled on its own.</p>
+  </div>
+  <div class="actions"><a class="btn" href="/welcome">Replay the introduction</a><a class="btn primary" href="/new">New test</a></div>
+</header>
+
+<section class="panel pbody">{{ agents_diagram(workers, "dg-arch") }}</section>
+
+<section class="section">
+  <div class="shead"><h2>The run graph</h2><span class="muted small">Read from the compiled graph in <code>app/agents/run_graph.py</code></span></div>
+  {% set how = {("plan", "persona"): "One branch per persona (Send)", ("collect", "audit"): "One branch per page (Send)",
+                ("collect", "analyze"): "When no pages were reached", ("analyze", "explain"): "When a model is connected",
+                ("analyze", "report"): "When no model is connected", ("review", "explain"): "Explanations sent back (once)",
+                ("review", "report"): "Explanations approved"} %}
+  <div class="panel" style="padding:6px 12px">
+  <table class="runlist arch-table graph-table">
+    <thead><tr><th>From</th><th>To</th><th>When</th><th>Agent</th></tr></thead>
+    <tbody>
+      {% for a, b, cond in graph.edges %}
+      <tr><td><code>{{ a.strip("_") }}</code></td><td><code>{{ b.strip("_") }}</code></td><td>{{ how.get((a, b), "Always" if not cond else "Conditional") }}</td><td>{{ {"orchestrator": "Orchestrator", "persona": "Persona agents", "auditor": "Auditor", "analyst": "UX analyst", "reviewer": "Reviewer", "reporter": "Reporter"}.get(node_agent.get(b), "") }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shead"><h2>The agents</h2></div>
+  <div class="panel" style="padding:6px 12px">
+  <table class="runlist arch-table">
+    <thead><tr><th>Agent</th><th>Graph nodes</th><th>Does</th><th>Takes in</th><th>Hands on</th><th>Scales by</th></tr></thead>
+    <tbody>
+      <tr><td><b>Orchestrator</b></td><td><code>plan</code>, <code>collect</code></td><td>Expands personas × journeys into sessions, fans out one graph branch per persona with <code>Send</code>, joins them and fans out the page audits</td><td>Run request</td><td>Persona branches, page list</td><td>One graph per run</td></tr>
+      <tr><td><b>Persona agent</b></td><td><code>persona</code></td><td>Drives a real browser as one person, in its own LangGraph loop: observe what they can see, read and reach, think (model or rules), act; records friction and think-aloud</td><td>Persona, journey, start URL</td><td>Steps, screenshots, friction events, page snapshots</td><td><code>PERSONA_WORKERS</code> browsers</td></tr>
+      <tr><td><b>Accessibility auditor</b></td><td><code>audit</code></td><td>Re-renders each page snapshot and runs axe-core 4.10 plus custom checks (placeholder labels, mouse-only controls, missing alt text, language, target size)</td><td>Page snapshots</td><td>WCAG-tagged issues</td><td><code>AUDIT_WORKERS</code> browsers</td></tr>
+      <tr><td><b>UX analyst</b></td><td><code>analyze</code>, <code>explain</code></td><td>Groups signals by root cause, scores severity × reach × abandonment into P0–P3; with a model (LangChain), rewrites explanations, fixes, themes and a summary from the evidence</td><td>Friction events, issues</td><td>Prioritised findings, themes</td><td>One pass per run</td></tr>
+      <tr><td><b>Reviewer</b></td><td><code>review</code></td><td>Checks every model explanation against the evidence: only affected personas named, fixes specific enough to build, nothing skipped. Sends failures back once with notes, then keeps the rule-based text</td><td>Explained findings</td><td>Approved findings</td><td>No model calls</td></tr>
+      <tr><td><b>Reporter</b></td><td><code>report</code></td><td>Writes the summary and UX health score, archives raw evidence, records model usage</td><td>Findings, sessions</td><td>Report, Jira, CSV, JSON, Markdown</td><td>One pass per run</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="section grid2 arch-cols">
+  <div>
+    <div class="shead"><h2>What happens in a run</h2></div>
+    <ol class="seq">
+      <li>You choose a target, personas and an engine. The URL is checked before anything starts.</li>
+      <li>The orchestrator creates one session per persona and journey and fans them out as parallel graph branches.</li>
+      <li>Each branch hands its persona to a free browser worker, which opens a fresh, isolated context set to the persona's zoom, input method and locale.</li>
+      <li>On every page, the persona's own graph loops: observe, think, act. Friction and thoughts stream to your screen as they happen.</li>
+      <li>The first time any persona reaches a page, a snapshot is kept. When the personas join, one audit branch runs per page.</li>
+      <li>If a browser crashes, the job retries on a new browser with a clean slate.</li>
+      <li>The analyst builds findings. With a model, it explains them, the reviewer checks the explanations (sending them back once if needed), and the reporter publishes the run.</li>
+    </ol>
+  </div>
+  <div>
+    <div class="shead"><h2>Built to scale</h2></div>
+    <dl class="facts">
+      <div><dt>Warm browser pools</dt><dd>Workers keep Chromium running between jobs and runs, so a new run doesn't pay launch time. Six personas on a demo app finish in about 10 seconds.</dd></div>
+      <div><dt>Parallel graph branches</dt><dd>Persona and audit branches run concurrently and merge their results through reducer channels, so no agent waits on another's lock.</dd></div>
+      <div><dt>Queues with a narrow interface</dt><dd>Graph nodes only see <code>pool.call(job)</code> and <code>publish(event)</code>. Moving to Redis queues and separate worker containers needs no agent changes.</dd></div>
+      <div><dt>One model client per run</dt><dd>Shared rate limit across agents, retries with backoff on rate limits and timeouts, and token usage metered per agent.</dd></div>
+      <div><dt>Fails safe</dt><dd>If the model is unavailable, persona agents fall back to the rule engine, the graph routes around the explain and review steps, and the rule-based explanations are kept.</dd></div>
+      <div><dt>Durable records</dt><dd>Runs, steps, findings, jobs and agent traces are stored in SQLite (WAL mode). Interrupted runs are marked clearly on restart.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="section grid2 arch-cols">
+  <div>
+    <div class="shead"><h2>Safety</h2></div>
+    <dl class="facts">
+      <div><dt>Target checks</dt><dd>Only http and https. Cloud metadata and link-local addresses are always blocked, including requests a page makes mid-session. Private networks can be blocked with <code>BLOCK_PRIVATE_URLS</code>.</dd></div>
+      <div><dt>Secrets encrypted at rest</dt><dd>Model and Jira keys are stored with Fernet encryption and never sent to the browser.</dd></div>
+      <div><dt>Optional sign-in</dt><dd>Set <code>APP_PASSWORD</code> to protect the whole app. Security headers are set on every response.</dd></div>
+    </dl>
+  </div>
+  <div>
+    <div class="shead"><h2>Right now</h2><a href="/healthz">Health check</a></div>
+    <div class="panel pbody">
+      <dl class="kv live-stats">
+        <dt>Persona workers</dt><dd class="num">{{ stats.persona_pool.alive }} running of {{ stats.persona_pool.workers }}, {{ stats.persona_pool.busy }} busy, {{ stats.persona_pool.queued }} queued</dd>
+        <dt>Auditor workers</dt><dd class="num">{{ stats.audit_pool.alive }} running of {{ stats.audit_pool.workers }}, {{ stats.audit_pool.queued }} queued</dd>
+        <dt>Active runs</dt><dd class="num">{{ stats.active_runs }}</dd>
+        <dt>Jobs so far</dt><dd class="num">{{ jobs.get("done", 0) }} done{% if jobs.get("failed") %}, {{ jobs.failed }} failed{% endif %}{% if jobs.get("retrying") %}, {{ jobs.retrying }} retrying{% endif %}</dd>
+        <dt>Engine</dt><dd>{{ "AI personas available" if ai_ready else "Rule engine (no model connected)" }}</dd>
+      </dl>
+      <p class="muted small" style="margin-top:12px">Workers start on the first run after the server starts.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shead"><h2>Stack</h2></div>
+  <div class="panel" style="padding:6px 12px">
+  <table class="runlist arch-table">
+    <thead><tr><th>Layer</th><th>Choice</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Agent orchestration</td><td>LangGraph <code>StateGraph</code>: a run graph and a persona loop graph</td><td>Typed shared state, parallel branches with <code>Send</code>, conditional routing and a reviewer loop, all inspectable</td></tr>
+      <tr><td>Web</td><td>FastAPI, Jinja templates, plain JavaScript</td><td>Server-rendered pages load fast and work without a front-end build</td></tr>
+      <tr><td>Live updates</td><td>Server-Sent Events from the event bus</td><td>One-way stream, reconnects on its own, no socket server needed</td></tr>
+      <tr><td>Browsers</td><td>Playwright with Chromium</td><td>Real rendering, zoom, keyboard focus and screenshots for every step</td></tr>
+      <tr><td>Accessibility</td><td>axe-core 4.10, plus custom checks</td><td>Widely used rules engine, run against WCAG 2.0 to 2.2 at levels A and AA</td></tr>
+      <tr><td>Reasoning</td><td>LangChain <code>ChatOpenAI</code> with OpenAI or Google Gemini (OpenAI-compatible), JSON output and vision</td><td>Persona think-aloud, decisions on unfamiliar sites, plain-language findings</td></tr>
+      <tr><td>Storage</td><td>SQLite in WAL mode, screenshots on disk</td><td>Zero setup; swap for Postgres and object storage when needed</td></tr>
+      <tr><td>Delivery</td><td>Docker image with health check, pytest suite</td><td>Same container for laptops and servers; end-to-end tests drive real browsers</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

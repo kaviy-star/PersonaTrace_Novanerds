@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UX findings: {{ run.label }}</title><link rel="icon" href="/static/mark.svg"><link rel="stylesheet" href="/static/css/app.css?v=13"></head>
+<body style="background:var(--paper)">
+{% from "_ui.html" import av, tracks, legend, outcome %}
+<div class="noprint" style="max-width:900px;margin:20px auto 0;display:flex;gap:10px;justify-content:flex-end;padding:0 10px">
+  <a class="btn" href="/runs/{{ run.id }}">Back to run</a>
+  <a class="btn" href="?scope={{ 'all' if scope == 'accepted' else 'accepted' }}">{{ "Show all findings" if scope == "accepted" else "Accepted findings only" }}</a>
+  <button class="btn primary" onclick="window.print()">Print or save as PDF</button>
+</div>
+<article class="report" style="margin-top:16px;border-radius:14px">
+  <header class="cover">
+    <div class="muted small" style="display:flex;justify-content:space-between"><span>{{ PRODUCT_NAME }} findings report</span><span>{{ ago(run.created_at) }}</span></div>
+    <h1 style="margin-top:18px">{{ run.label }}</h1>
+    <p class="lede" style="margin-top:8px">{% for j in run.journey_defs %}{{ j.name }}{% endfor %}, tested by {{ sessions|length }} personas using the {{ "AI persona engine (" ~ run.model ~ ")" if run.mode == "ai" else "rule engine" }}.</p>
+    <div style="display:grid;grid-template-columns:1fr auto;gap:28px;margin-top:24px;align-items:end">
+      <p style="font-size:18px;line-height:1.5">{{ run.summary.text }}</p>
+      <div class="score"><div class="v num">{{ run.summary.health }}<small>/100</small></div><div class="k">UX health score</div></div>
+    </div>
+  </header>
+
+  <h2>Journey tracks</h2>
+  <div style="margin:10px 0 8px">{{ legend() }}</div>
+  {% for m in matrix %}{{ tracks(m, run, compact=True, link=False) }}{% endfor %}
+
+  <h2 style="margin-top:40px">{{ "Accepted findings" if scope == "accepted" else "Findings" }} <span class="muted num" style="font-weight:500">{{ findings|length }}</span></h2>
+  {% for f in findings %}
+  <section class="rf">
+    <div style="display:flex;gap:12px;align-items:flex-start">
+      <span class="pri {{ f.priority }}">{{ f.priority }}</span>
+      <div style="flex:1">
+        <h3>{{ f.title }}</h3>
+        <div class="muted small" style="margin-top:4px">{{ f.severity|capitalize }} severity. {{ f.category }}.{% if f.wcag %} WCAG {{ f.wcag }}.{% endif %} {% if f.personas %}Affected {% for p in f.personas %}{{ pmap[p].name if p in pmap else p }}{% if not loop.last %}, {% endif %}{% endfor %}.{% endif %} {% if f.status == "accepted" %}Accepted by {{ f.reviewed_by }}.{% elif f.status == "needs_info" %}Needs more information.{% else %}Not yet reviewed.{% endif %}</div>
+        <p style="margin-top:12px"><strong>What happened.</strong> {{ f.what }}</p>
+        <p style="margin-top:8px"><strong>Why it matters.</strong> {{ f.why }}</p>
+        <p style="margin-top:8px"><strong>Suggested fix.</strong> {{ f.fix }}</p>
+        {% if f.reviewer_note %}<p style="margin-top:8px"><strong>UX lead note.</strong> {{ f.reviewer_note }}</p>{% endif %}
+        {% for q in f.quotes[:2] %}<p class="voice sm" style="margin-top:10px">{{ q.text }} <span class="muted" style="font-style:normal;font-family:var(--sans);font-size:13px">{{ pmap[q.persona].name if q.persona in pmap else "" }}</span></p>{% endfor %}
+        {% set shots = f.evidence|selectattr("screenshot")|list %}
+        {% if shots %}<div class="shots">{% for e in shots[:3] %}<img src="{{ e.screenshot }}" alt="Screenshot of the step where this happened">{% endfor %}</div>{% endif %}
+      </div>
+    </div>
+  </section>
+  {% endfor %}
+
+  <section class="signoff">
+    {% if run.review.signed_off %}
+      <h3>Signed off</h3><p style="margin-top:6px">Reviewed and approved by <strong>{{ run.review.by }}</strong>, {{ ago(run.review.at) }}.{% if run.review.note %} &ldquo;{{ run.review.note }}&rdquo;{% endif %}</p>
+    {% else %}
+      <h3>Awaiting sign-off</h3><p class="muted" style="margin-top:6px">A UX or QA lead hasn't approved these findings yet.</p>
+    {% endif %}
+  </section>
+</article>
+</body></html>

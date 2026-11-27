@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Settings | {{ PRODUCT_NAME }}{% endblock %}
+{% block main %}
+<header class="pagehead"><div><h1>Settings</h1><p class="lede">Keys are encrypted and stored only in this server's local database.</p></div></header>
+<div style="display:grid;gap:18px;max-width:860px">
+  <section class="panel pbody">
+    <h2>AI model</h2>
+    <p class="muted" style="margin:6px 0 20px">With a key, personas look at each screenshot and decide what to do in character, and the analyst explains each finding. Without one, the offline rule engine runs instead.</p>
+    {% if saved == "ai" %}<p class="chip ok" style="margin-bottom:16px">Saved</p>{% endif %}
+    <form method="post" action="/settings" id="ai-form">
+      <input type="hidden" name="section" value="ai">
+      <div class="field"><span class="label" id="prov-l">Provider</span>
+        <div class="seg" role="radiogroup" aria-labelledby="prov-l">
+          {% for p in providers %}<label><input type="radio" name="provider" value="{{ p.id }}" {% if p.id == current %}checked{% endif %}><span>{{ p.name }}{% if p.key_hint %} &#x2713;{% endif %}</span></label>{% endfor %}
+        </div>
+      </div>
+      {% for p in providers %}
+      <div data-provider="{{ p.id }}" {% if p.id != current %}hidden{% endif %}>
+        <div class="field"><label for="{{ p.id }}-k">{{ p.name }} API key</label>
+          {% if p.key_hint %}<div class="hint" id="{{ p.id }}-kh">Current key: <code>{{ p.key_hint }}</code>, from {{ p.key_source }}. Enter a new one to replace it.</div>
+          {% else %}<div class="hint" id="{{ p.id }}-kh">Create one at {{ p.console }}.</div>{% endif %}
+          <input id="{{ p.id }}-k" name="{{ p.id }}_api_key" type="password" autocomplete="off" aria-describedby="{{ p.id }}-kh" placeholder="{{ p.placeholder }}"></div>
+        <div class="field"><label for="{{ p.id }}-m">Model</label><div class="hint" id="{{ p.id }}-mh">Any chat model with vision and JSON output, for example {{ p.examples }}.</div>
+          <input id="{{ p.id }}-m" name="{{ p.id }}_model" type="text" value="{{ p.model }}" aria-describedby="{{ p.id }}-mh"></div>
+        {% if p.key_source == "settings" %}<p style="margin-bottom:16px"><button class="btn ghost danger" type="submit" name="clear_key" value="{{ p.id }}">Remove {{ p.name }} key</button></p>{% endif %}
+      </div>
+      {% endfor %}
+      <div class="actions"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="test-model">Test connection</button><span class="small muted" id="test-result" role="status"></span></div>
+      <p class="hint small muted" style="margin-top:10px">Test connection uses the saved provider and key. Save first if you changed them.</p>
+    </form>
+  </section>
+  <section class="panel pbody">
+    <h2>Jira</h2>
+    <p class="muted" style="margin:6px 0 20px">Used by Export, then Create Jira issues. CSV export works without this.</p>
+    {% if saved == "jira" %}<p class="chip ok" style="margin-bottom:16px">Saved</p>{% endif %}
+    <form method="post" action="/settings">
+      <input type="hidden" name="section" value="jira">
+      <div class="field"><label for="jb">Site URL</label><input id="jb" name="base_url" type="url" placeholder="https://yourteam.atlassian.net" value="{{ jira.base_url }}"></div>
+      <div class="grid2">
+        <div class="field"><label for="je">Account email</label><input id="je" name="email" type="email" value="{{ jira.email }}"></div>
+        <div class="field"><label for="jp">Project key</label><input id="jp" name="project" type="text" placeholder="UX" value="{{ jira.project }}"></div>
+      </div>
+      <div class="field"><label for="jt">API token</label>{% if jira_token %}<div class="hint" id="jt-h">A token is saved. Enter a new one to replace it.</div>{% endif %}<input id="jt" name="token" type="password" autocomplete="off" {% if jira_token %}aria-describedby="jt-h"{% endif %}></div>
+      <button class="btn primary" type="submit">Save</button>
+    </form>
+  </section>
+  <section class="panel pbody">
+    <h2>Product</h2>
+    <p class="muted" style="margin-top:6px">The product name shown here is <strong>{{ PRODUCT_NAME }}</strong>. Set <code>PRODUCT_NAME</code> in <code>.env</code> to change it.</p>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script>
+(() => {
+  const form = document.getElementById('ai-form');
+  form.addEventListener('change', (e) => {
+    if (e.target.name !== 'provider') return;
+    form.querySelectorAll('[data-provider]').forEach((b) => { b.hidden = b.dataset.provider !== e.target.value; });
+  });
+  document.getElementById('test-model').addEventListener('click', async () => {
+    const out = document.getElementById('test-result'); out.textContent = 'Testing…';
+    const r = await fetch('/api/settings/test-model', {method: 'POST'}); const j = await r.json(); out.textContent = j.message;
+  });
+})();
+</script>{% endblock %}

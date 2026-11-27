@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}CityCare{% endblock %}</title>
+<style>
+  :root { --wine:#7A2E2E; --rose:#FBF1EF; --ink:#2A1F1F; --line:#EBDCD8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: "Gill Sans", "Trebuchet MS", Helvetica, Arial, sans-serif; color: var(--ink); }
+  header { display:flex; align-items:center; justify-content:space-between; padding: 14px 6vw; background: var(--rose); border-bottom:1px solid var(--line); }
+  .logo { font-size:20px; font-weight:700; color: var(--wine); text-decoration:none; display:flex; gap:10px; align-items:center; }
+  header nav a { margin-left: 18px; color: var(--ink); text-decoration:none; font-size:15px; }
+  main { max-width: 980px; margin: 0 auto; padding: 36px 6vw 80px; }
+  h1 { font-size: clamp(28px,4vw,42px); margin: 0 0 12px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 26px; background: var(--wine); color:#fff; border:0; border-radius:6px; font-size:17px; text-decoration:none; cursor:pointer; }
+  :focus-visible { outline: 3px solid #E8A33D; outline-offset: 2px; }
+  fieldset { border: 0; padding:0; margin: 0 0 26px; }
+  legend { font-weight:700; font-size:18px; margin-bottom: 10px; }
+  .opt { display:flex; align-items:center; gap:10px; padding: 12px 14px; border:1px solid #CDB8B3; border-radius:6px; margin-bottom:8px; max-width:420px; }
+  .opt input { width:20px; height:20px; }
+  .field { margin-bottom: 18px; max-width: 440px; }
+  .field label { display:block; font-weight:700; margin-bottom:6px; }
+  .field input, .field select { width:100%; height:44px; padding: 0 12px; border:1px solid #9E8C88; border-radius:6px; font-size:16px; background:#fff; }
+  .hint { font-size:14px; color:#6A5652; margin:-2px 0 6px; }
+  .msg { color:#B3261E; font-size:14px; margin-top:6px; }
+  .steps { color:#6A5652; font-size:15px; margin-bottom:6px; }
+  .slots { display:flex; flex-wrap:wrap; gap:8px; max-width: 520px; }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="{{ base }}/"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#9A3B3B"/><path d="M20.5 9.5h7a1.5 1.5 0 0 1 1.5 1.5v8.5h8.5a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H29v8.5a1.5 1.5 0 0 1-1.5 1.5h-7a1.5 1.5 0 0 1-1.5-1.5V29.5h-8.5A1.5 1.5 0 0 1 9 28v-7a1.5 1.5 0 0 1 1.5-1.5H19V11a1.5 1.5 0 0 1 1.5-1.5z" fill="#fff"/><path d="M20 28.5v-4.2l4-3.3 4 3.3v4.2z" fill="#9A3B3B"/><rect x="23" y="25.6" width="2" height="2.9" fill="#fff"/></svg>CityCare</a>
+  <nav>
+    <a href="{{ base }}/">Services</a>
+    <a href="{{ base }}/">Find a clinic</a>
+    {% if fixed %}<a href="{{ base }}/book/service">Book an appointment</a>
+    {% else %}<a href="{{ base }}/book/service" style="font-size:11px;color:#8d8d8d;padding:2px 4px">Appt.</a>{% endif %}
+  </nav>
+</header>
+<main>{% block main %}{% endblock %}</main>
+</body>
+</html>

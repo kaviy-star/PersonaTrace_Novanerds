@@ -1,0 +1,169 @@
+{% macro av(p, size="") -%}
+{%- if p and p.photo -%}<img class="av {{ size }}" src="{{ p.photo }}" alt="" title="{{ p.name }}, {{ p.archetype }}" style="--c: {{ p.color }}" loading="lazy" decoding="async">
+{%- elif p -%}<span class="av {{ size }}" style="--c: {{ p.color }}" title="{{ p.name }}, {{ p.archetype }}" aria-hidden="true">{{ p.initials }}</span>{%- endif -%}
+{%- endmacro %}
+
+{% macro app_logo(run, size=28) -%}
+{%- if run.target_kind == "demo" and run.app -%}<img class="applogo" src="/static/img/apps/{{ run.app }}.svg" width="{{ size }}" height="{{ size }}" alt="" style="border-radius:{{ (size * 0.23)|round|int }}px">{%- endif -%}
+{%- endmacro %}
+
+{% macro who(p, sub=None, size="") -%}
+<div class="who">{{ av(p, size) }}<div><div class="n">{{ p.name }}</div><div class="a">{{ sub or p.archetype }}</div></div></div>
+{%- endmacro %}
+
+{% macro outcome(status, reason=None) -%}
+{%- if status == "completed" -%}<span class="outcome completed">Completed</span>
+{%- elif status in ("abandoned", "error") -%}<span class="outcome abandoned">{{ "Abandoned" if status == "abandoned" else "Error" }}</span>
+{%- else -%}<span class="outcome muted">{{ STATUS_LABEL.get(status, status) }}</span>{%- endif -%}
+{%- endmacro %}
+
+{% macro icon(name) -%}
+{%- if name == "overview" -%}<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+{%- elif name == "new" -%}<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+{%- elif name == "runs" -%}<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+{%- elif name == "personas" -%}<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.3-.4 4.3 1.1 5 4.3"/></svg>
+{%- elif name == "compare" -%}<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M8 4v16M16 4v16M4 9h8M12 15h8"/></svg>
+{%- elif name == "apps" -%}<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="4" width="17" height="13" rx="2"/><path d="M9 21h6M12 17v4"/></svg>
+{%- elif name == "settings" -%}<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+{%- elif name == "link" -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+{%- elif name == "architecture" -%}<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="4" width="7" height="6" rx="1.5"/><rect x="8.5" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 10v2.5h11V10M12 12.5V15"/></svg>
+{%- elif name == "welcome" -%}<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19c4-1 5-6 9-6h4"/><path d="M15 9.5l4 3.5-4 3.5"/><circle cx="5" cy="7" r="2"/></svg>
+{%- elif name == "store" -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6"/></svg>
+{%- endif -%}
+{%- endmacro %}
+
+{# Journey tracks: personas x stages heat matrix. The product's signature view. #}
+{% macro tracks(m, run, compact=False, link=True) -%}
+<div class="tracks{% if compact %} compact{% endif %}">
+<table>
+  <thead><tr>
+    <th scope="col">{% if not compact %}Persona{% endif %}</th>
+    {% for st in m.stages %}<th scope="col" class="stage" style="text-align:center">{{ st.name }}<span class="count num">{{ m.funnel[loop.index0] }} of {{ m.total }}</span></th>{% endfor %}
+    <th scope="col" style="padding-left:16px">Outcome</th>
+  </tr></thead>
+  <tbody>
+  {% for r in m.rows %}
+    {% set ns = namespace(ended=False) %}
+    <tr>
+      <td class="p">{% if compact %}<div class="who">{{ av(r.persona, "sm") }}<span class="small">{{ r.persona.name.split()[0] }}</span></div>{% else %}{{ who(r.persona) }}{% endif %}</td>
+      {% for c in r.cells %}
+      <td>
+        <div class="cell {{ c.state }} {% if c.state != 'unreached' %}l{{ c.level }}{% endif %} {% if loop.first %}first{% endif %} {% if ns.ended %}after-end{% endif %}">
+          {% if c.state == "unreached" %}
+            <span class="stop" aria-label="Not reached"></span>
+          {% else %}
+            {% if link %}<a class="stop" href="/runs/{{ run.id }}/sessions/{{ r.session.id }}?step={{ c.step }}" aria-label="{{ r.persona.name }} at {{ m.stages[loop.index0].name }}: {{ c.events|length }} friction points{% if c.state == 'abandoned' %}, abandoned here{% endif %}">{% if c.state == "abandoned" %}&#x2715;{% elif c.state == "done" %}&#x2713;{% endif %}</a>
+            {% else %}<span class="stop">{% if c.state == "abandoned" %}&#x2715;{% elif c.state == "done" %}&#x2713;{% endif %}</span>{% endif %}
+            <div class="tip" role="tooltip">
+              {% if c.quote %}<span class="voice">{{ c.quote[:150] }}</span>{% endif %}
+              {% if c.events %}{{ c.events|map(attribute="type")|map("replace", "_", " ")|unique|join(", ") }}{% else %}No friction here{% endif %}
+            </div>
+          {% endif %}
+        </div>
+        {% if c.state in ("abandoned", "done") %}{% set ns.ended = True %}{% endif %}
+      </td>
+      {% endfor %}
+      <td class="end">{{ outcome(r.status) }}{% if r.status != "completed" and r.session.reason and not compact %}<div class="muted small" style="line-height:1.3;margin-top:2px">{{ r.session.reason }}</div>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{%- endmacro %}
+
+{% macro legend() -%}
+<div class="legend">
+  <span>Friction at each stage</span>
+  <span class="scale" aria-hidden="true"><i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i></span>
+  <span>none to severe</span>
+  <span style="display:inline-flex;align-items:center;gap:6px"><i style="width:12px;height:12px;border-radius:50%;background:var(--ab);display:block"></i>abandoned</span>
+  <span style="display:inline-flex;align-items:center;gap:6px"><i style="width:12px;height:12px;border-radius:50%;background:var(--ok);display:block"></i>completed</span>
+</div>
+{%- endmacro %}
+
+{% macro health(v) -%}
+<span class="health num">{{ v }}<span class="bar" aria-hidden="true"><i style="width: {{ v }}%"></i></span></span>
+{%- endmacro %}
+
+
+{# The agent pipeline, drawn once and reused on onboarding, the architecture page and exports. #}
+{% macro agents_diagram(workers=3, id="dg") -%}
+<figure class="diagram">
+<svg viewBox="0 0 1180 446" role="img" aria-labelledby="{{ id }}-t {{ id }}-d">
+  <title id="{{ id }}-t">How a PersonaTrace run works</title>
+  <desc id="{{ id }}-d">Each run is a LangGraph state graph. The orchestrator fans out one branch per persona; each persona agent runs its own observe, think, act loop in a browser. Pages they reach fan out to the accessibility auditor. The UX analyst groups, scores and explains the findings, a reviewer checks the explanations and can send them back once, and the reporter publishes. An event bus streams every step to the live view.</desc>
+  <defs>
+    <marker id="{{ id }}-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-head"/></marker>
+    <marker id="{{ id }}-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-loop-head"/></marker>
+  </defs>
+  <rect x="2" y="4" width="1176" height="276" rx="16" class="dg-frame"/>
+  <rect x="18" y="16" width="196" height="26" rx="13" class="dg-frame-chip"/>
+  <text x="116" y="34" text-anchor="middle" class="dg-frame-t">LangGraph StateGraph</text>
+  <text x="228" y="34" class="dg-label">One per run: typed state, parallel branches with Send, conditional routing</text>
+  {% set nodes = [
+    ("Orchestrator", "Plans sessions,", "fans out branches", "plan, collect", False),
+    ("Persona agents", "observe, think, act", "in own browser", "×" ~ workers ~ " in parallel", True),
+    ("Auditor", "axe-core and own", "checks per page", "One branch per page", False),
+    ("UX analyst", "Groups, scores and", "explains findings", "LangChain", True),
+    ("Reviewer", "Checks model text", "against evidence", "Sends back once", False),
+    ("Reporter", "Health score,", "report, Jira export", "Ready for review", False),
+  ] %}
+  {% set arrows = ["Send ×N", "pages", "issues", "findings", "approved"] %}
+  {% for n in nodes %}{% set x = 14 + loop.index0 * 200 %}
+  <g class="dg-node{% if n[4] %} core{% endif %}">
+    {% if loop.index0 == 1 %}<rect x="{{ x + 10 }}" y="58" width="150" height="124" rx="14" class="dg-ghost"/><rect x="{{ x + 5 }}" y="63" width="150" height="124" rx="14" class="dg-ghost"/>{% endif %}
+    <rect x="{{ x }}" y="68" width="150" height="124" rx="14" class="dg-box"/>
+    <text x="{{ x + 16 }}" y="99" class="dg-title">{{ n[0] }}</text>
+    <text x="{{ x + 16 }}" y="124" class="dg-sub">{{ n[1] }}</text>
+    <text x="{{ x + 16 }}" y="142" class="dg-sub">{{ n[2] }}</text>
+    <text x="{{ x + 16 }}" y="174" class="dg-meta">{{ n[3] }}</text>
+    {% if n[4] %}{% set lx = x + (124 if loop.index0 == 1 else 112) %}{% set ly = 50 if loop.index0 == 1 else 59 %}<g class="dg-llm"><rect x="{{ lx }}" y="{{ ly }}" width="34" height="19" rx="9.5"/><text x="{{ lx + 17 }}" y="{{ ly + 13.5 }}" text-anchor="middle">LLM</text></g>{% endif %}
+  </g>
+  <line x1="{{ x + 75 }}" y1="194" x2="{{ x + 75 }}" y2="292" class="dg-tap"/>
+  {% if not loop.last %}
+  <line x1="{{ x + 153 + (10 if loop.index0 == 1 else 0) }}" y1="130" x2="{{ x + 197 }}" y2="130" class="dg-arrow" marker-end="url(#{{ id }}-a)"/>
+  <text x="{{ x + 175 + (5 if loop.index0 == 1 else 0) }}" y="120" text-anchor="middle" class="dg-label dg-edge">{{ arrows[loop.index0] }}</text>
+  {% endif %}
+  {% endfor %}
+  {# reflection loop: reviewer sends flagged explanations back to the analyst once #}
+  <path d="M{{ 14 + 4 * 200 + 50 }} 194 C {{ 14 + 4 * 200 + 50 }} 250, {{ 14 + 3 * 200 + 100 }} 250, {{ 14 + 3 * 200 + 100 }} 200" class="dg-loop" marker-end="url(#{{ id }}-b)"/>
+  <rect x="{{ 14 + 3 * 200 + 116 }}" y="238" width="118" height="24" rx="12" class="dg-loop-bg"/>
+  <text x="{{ 14 + 3 * 200 + 175 }}" y="255" text-anchor="middle" class="dg-label">retry with notes</text>
+  <rect x="12" y="294" width="1156" height="46" rx="10" class="dg-bus"/>
+  <text x="32" y="323" class="dg-bus-t"><tspan font-weight="650">Event bus</tspan><tspan dx="12" class="dg-bus-s">streams every step and agent decision to the live view and the trace log</tspan></text>
+  {% set svc = [
+    (12, 560, "Browser worker pools", "Each worker owns one Chromium; failed jobs retry on a fresh browser"),
+    (586, 300, "Model client (LangChain)", "OpenAI or Gemini; shared rate limit"),
+    (900, 268, "Store", "Runs, steps, findings, jobs, traces"),
+  ] %}
+  {% for x, w, t, d in svc %}
+  <rect x="{{ x }}" y="356" width="{{ w }}" height="74" rx="10" class="dg-svc"/>
+  <text x="{{ x + 18 }}" y="386" class="dg-svc-t">{{ t }}</text>
+  <text x="{{ x + 18 }}" y="409" class="dg-sub">{{ d }}</text>
+  {% endfor %}
+</svg>
+</figure>
+{%- endmacro %}
+
+{# Live/finished status of each agent on the run page. A real sequence, so it's an ordered list. #}
+{% macro pipeline_strip(pipe) -%}
+<ol class="pipe" id="pipe">
+  {% for a in pipe %}
+  <li class="{{ a.state }}" data-agent="{{ a.key }}">
+    <span class="pdot" aria-hidden="true"></span>
+    <span class="pn">{{ a.name }}</span>
+    <span class="pm num" data-meta>{{ a.meta }}</span>
+    <span class="sr-only" data-state-label>{{ {"waiting": "waiting", "active": "working", "done": "done", "error": "failed"}[a.state] }}</span>
+  </li>
+  {% endfor %}
+</ol>
+{%- endmacro %}
+
+{% macro trace_row(t, t0, pmap) -%}
+{% set kind = t.agent.split(":")[0] %}{% set p = pmap.get(t.agent.split(":")[1]) if kind == "persona" else None %}
+<li class="ag-{{ kind }}">
+  <span class="ft num">{{ "%.1f"|format((t.ts - t0) if t0 else 0) }}s</span>
+  <span class="fa">{% if p %}{{ av(p, "sm") }}{% else %}<span class="glyph" aria-hidden="true"></span>{% endif %}</span>
+  <span class="fx"><b>{{ p.name.split()[0] if p else {"orchestrator": "Orchestrator", "auditor": "Auditor", "analyst": "Analyst", "reviewer": "Reviewer", "reporter": "Reporter"}.get(kind, kind) }}</b> <span class="fv">{{ t.action }}</span> <span class="fd">{{ t.detail }}</span></span>
+</li>
+{%- endmacro %}

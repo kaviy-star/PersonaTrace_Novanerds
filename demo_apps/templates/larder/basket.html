@@ -1,0 +1,28 @@
+{% extends "larder/base.html" %}
+{% block title %}Basket | Larder & Co.{% endblock %}
+{% block main %}
+<h1>Your basket</h1>
+{% if not t["items"] %}
+  <p>Your basket is empty. <a href="{{ base }}/">Browse the shop</a></p>
+{% else %}
+<div class="two">
+  <ul style="list-style:none;padding:0;margin:0">
+  {% for p in t["items"] %}
+    <li style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)"><span>{{ p.name }}</span><span>{{ money(p.price) }}</span></li>
+  {% endfor %}
+  </ul>
+  <div class="summary">
+    <div class="row"><span>Subtotal</span><span>{{ money(t.subtotal) }}</span></div>
+    {% if fixed %}<div class="row"><span>Delivery &amp; service</span><span>{{ money(t.fee) }}</span></div>{% endif %}
+    <div class="row total"><span>Total</span><span>{{ money(t.total if fixed else t.subtotal) }}</span></div>
+    <div style="margin-top:18px">
+    {% if fixed %}
+      <a class="btn" href="{{ base }}/checkout" style="width:100%">Go to checkout</a>
+    {% else %}
+      <div class="btn" style="width:100%" onclick="location.href='{{ base }}/account'">Proceed to fulfilment</div>
+    {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

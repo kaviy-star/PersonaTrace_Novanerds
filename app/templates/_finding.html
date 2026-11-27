@@ -1,0 +1,39 @@
+{% from "_ui.html" import av %}
+{% macro finding_card(f, run, pmap, sev_order) -%}
+<details class="finding st-{{ f.status }}" id="f-{{ f.id }}" data-id="{{ f.id }}" data-priority="{{ f.priority }}" data-category="{{ f.category }}" data-status="{{ f.status }}" data-personas="{{ f.personas|join(' ') }}">
+  <summary>
+    <span class="pri {{ f.priority }}" title="Priority score {{ f.priority_score }}">{{ f.priority }}</span>
+    <span>
+      <span class="t">{{ f.title }}</span>
+      <span class="m"><span>{{ f.severity|capitalize }} severity</span><span>{{ f.category }}</span>{% if f.wcag %}<span>WCAG {{ f.wcag }}</span>{% endif %}{% if f.abandoned %}<span style="color:var(--ab);font-weight:600">Caused {{ f.abandoned|length }} to abandon</span>{% endif %}{% if f.pages %}<span>{{ f.pages|join(", ") }}</span>{% endif %}</span>
+    </span>
+    <span class="stack" aria-label="Affected: {% for p in f.personas %}{{ pmap[p].name if p in pmap else p }}{% if not loop.last %}, {% endif %}{% endfor %}">{% for p in f.personas %}{{ av(pmap.get(p), "sm ring") }}{% endfor %}{% if not f.personas %}<span class="chip line">Audit</span>{% endif %}</span>
+    <span class="status-chip">{% if f.status == "accepted" %}<span class="chip ok">Accepted</span>{% elif f.status == "rejected" %}<span class="chip">Rejected</span>{% elif f.status == "needs_info" %}<span class="chip warn">Needs info</span>{% else %}<span class="chip line">To review</span>{% endif %}</span>
+  </summary>
+  <div class="fbody">
+    <dl>
+      <div><dt>What happened</dt><dd>{{ f.what }}</dd></div>
+      <div><dt>Why it matters</dt><dd>{{ f.why }}</dd></div>
+      <div><dt>Suggested fix</dt><dd class="fix">{{ f.fix }}</dd></div>
+      {% if f.selector or f.nodes %}<div><dt>Where</dt><dd>{% if f.selector %}<code>{{ f.selector }}</code>{% endif %}{% if f.nodes %}<div class="nodes">{% for n in f.nodes %}{{ n.html }}
+{% endfor %}</div>{% endif %}</dd></div>{% endif %}
+      <div class="muted small">Found by {{ f.sources|join(" and ")|replace("persona", "persona sessions")|replace("audit", "page audit") }}. Effort to fix: {{ {"S": "small", "M": "medium", "L": "large"}[f.effort] }}.{% if f.jira_key %} Jira: <a href="{{ f.jira_url }}">{{ f.jira_key }}</a>{% endif %}</div>
+    </dl>
+    <div style="display:grid;gap:18px;align-content:start">
+      {% if f.quotes %}<div><div class="label" style="margin-bottom:8px">In their words</div><div class="quotes">{% for q in f.quotes %}<blockquote>{{ av(pmap.get(q.persona), "sm") }}<span class="voice sm">{{ q.text }}</span></blockquote>{% endfor %}</div></div>{% endif %}
+      {% if f.evidence %}<div><div class="label" style="margin-bottom:8px">Evidence</div><div class="evid">{% for e in f.evidence[:4] %}{% if e.screenshot %}<a href="/runs/{{ run.id }}/sessions/{{ e.session_id }}?step={{ e.step }}" aria-label="Open replay at step {{ e.step + 1 }}"><img loading="lazy" src="{{ e.screenshot }}" alt="">{{ av(pmap.get(e.persona), "sm") }}</a>{% endif %}{% endfor %}</div></div>{% endif %}
+    </div>
+  </div>
+  <div class="review" data-review="{{ f.id }}">
+    <div class="decide" role="group" aria-label="Decision">
+      <button type="button" class="btn acc" data-status="accepted" aria-pressed="{{ 'true' if f.status == 'accepted' else 'false' }}">Accept</button>
+      <button type="button" class="btn inf" data-status="needs_info" aria-pressed="{{ 'true' if f.status == 'needs_info' else 'false' }}">Needs info</button>
+      <button type="button" class="btn rej" data-status="rejected" aria-pressed="{{ 'true' if f.status == 'rejected' else 'false' }}">Reject</button>
+    </div>
+    <label class="sr-only" for="note-{{ f.id }}">Reviewer note</label>
+    <input type="text" id="note-{{ f.id }}" data-note placeholder="Add a note for the team (saved automatically)" value="{{ f.reviewer_note }}">
+    <span style="display:inline-flex;align-items:center;gap:8px"><label class="small muted" for="sev-{{ f.id }}">Severity</label>
+      <select id="sev-{{ f.id }}" data-sev>{% for s in sev_order|reverse %}<option value="{{ s }}" {% if s == f.severity %}selected{% endif %}>{{ s|capitalize }}</option>{% endfor %}</select></span>
+  </div>
+</details>
+{%- endmacro %}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Larder &amp; Co.">
+<rect width="48" height="48" rx="11" fill="#3D5A40"/>
+<rect x="16" y="9" width="16" height="5" rx="2" fill="#E9D8B4"/>
+<rect x="18.5" y="14" width="11" height="3" fill="#C9B48B"/>
+<path d="M17 17h14c3.3 0 5 2.2 5 5.5V35c0 2.8-2.2 5-5 5H17c-2.8 0-5-2.2-5-5V22.5c0-3.3 1.7-5.5 5-5.5z" fill="#F3E9D2"/>
+<rect x="16" y="24" width="16" height="9" rx="1.5" fill="#C9A27E"/>
+<path d="M21 26.2v4.6h5.4" fill="none" stroke="#3D5A40" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

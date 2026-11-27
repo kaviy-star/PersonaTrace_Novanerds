@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "_runs_table.html" import runs_table %}
+{% block title %}Test runs | {{ PRODUCT_NAME }}{% endblock %}
+{% block main %}
+<header class="pagehead"><div><h1>Test runs</h1><p class="lede">Every run keeps its screenshots, persona transcripts and review decisions.</p></div><a class="btn primary" href="/new">New test</a></header>
+{% if runs %}<div class="panel" style="padding:10px 12px 4px">{{ runs_table(runs) }}</div>
+{% else %}<div class="panel empty"><h3>No test runs yet</h3><p style="margin:0 auto"><a href="/new">Set up your first test</a></p></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "citycare/base.html" %}
+{% block title %}Book: service | CityCare{% endblock %}
+{% block main %}
+{% if fixed %}<div class="steps">Step 1 of 3</div><h1>What do you need?</h1>{% else %}<h1>Booking</h1>{% endif %}
+{% if error %}<div {% if fixed %}role="alert" style="color:#B3261E;margin-bottom:16px"{% else %}class="error" style="color:#d33;font-size:12px"{% endif %}>{{ error }}</div>{% endif %}
+<form method="post" action="{{ base }}/book/service">
+  <fieldset>
+    <legend>{% if fixed %}Service{% else %}Service type{% endif %}</legend>
+    {% for val, a, b in [("gp","GP appointment","GP"),("blood","Blood test","Phlebotomy"),("vax","Vaccination","Immunisation")] %}
+    <label class="opt"><input type="radio" name="service" value="{{ val }}">{{ a if fixed else b }}</label>
+    {% endfor %}
+  </fieldset>
+  <fieldset>
+    <legend>{% if fixed %}How would you like to be seen?{% else %}Select modality{% endif %}</legend>
+    <label class="opt"><input type="radio" name="mode" value="in-person">{% if fixed %}In person at a clinic{% else %}In-person consult{% endif %}</label>
+    <label class="opt"><input type="radio" name="mode" value="video">{% if fixed %}Video call{% else %}Telehealth encounter{% endif %}</label>
+  </fieldset>
+  <div class="field">
+    <label for="clinic">{% if fixed %}Clinic{% else %}Facility{% endif %}</label>
+    <select id="clinic" name="clinic"><option>Northside</option><option>Riverside</option><option>Old Town</option></select>
+  </div>
+  <button class="btn" type="submit">{% if fixed %}Continue{% else %}Next{% endif %}</button>
+</form>
+{% endblock %}

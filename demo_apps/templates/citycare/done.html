@@ -1,0 +1,12 @@
+{% extends "citycare/base.html" %}
+{% block title %}Booking | CityCare{% endblock %}
+{% block main %}
+{% if fixed %}
+<h1>You're booked</h1>
+<p style="font-size:18px">GP appointment, Tuesday 3 December at {{ b.get('slot','09:30') }}, {{ b.get('clinic','Northside') }} clinic.</p>
+<p>Your reference is <strong>{{ ref }}</strong>. We've sent a confirmation text.</p>
+{% else %}
+<h1>Request received</h1>
+<p>Ref: undefined</p>
+{% endif %}
+{% endblock %}

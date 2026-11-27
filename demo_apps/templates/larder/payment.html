@@ -1,0 +1,30 @@
+{% extends "larder/base.html" %}
+{% block title %}Payment | Larder & Co.{% endblock %}
+{% block main %}
+<div class="two">
+<div>
+  {% if fixed %}<div class="steps">Step 2 of 2</div>{% endif %}
+  <h1>Payment</h1>
+  {% if error %}<div role="alert" style="color:#B3261E;font-family:Helvetica,Arial,sans-serif;margin-bottom:16px">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ base }}/payment" id="payform" novalidate>
+    {% if fixed %}
+      <div class="field"><label for="card">Card number</label><input id="card" name="card" inputmode="numeric" autocomplete="cc-number"></div>
+      <div class="field"><label for="exp">Expiry date</label><div class="hint" id="exp-h">For example, 04/27</div><input id="exp" name="exp" autocomplete="cc-exp" aria-describedby="exp-h"></div>
+      <div class="field"><label for="cvc">Security code</label><div class="hint" id="cvc-h">The last 3 digits on the back of your card</div><input id="cvc" name="cvc" inputmode="numeric" autocomplete="cc-csc" aria-describedby="cvc-h"></div>
+      <button class="btn" type="submit" id="paybtn">Place order ({{ money(t.total) }})</button>
+      <script>document.getElementById('payform').addEventListener('submit',()=>{const b=document.getElementById('paybtn');b.textContent='Placing your order…';b.setAttribute('aria-busy','true');});</script>
+    {% else %}
+      <div class="field"><input name="card" placeholder="Card number"></div>
+      <div class="field"><input name="exp" placeholder="MM/YY"></div>
+      <div class="field"><input name="cvc" placeholder="CVV2/CVC2 verification value"></div>
+      <button class="btn" type="submit">Consummate order</button>
+    {% endif %}
+  </form>
+</div>
+<aside class="summary">
+  {% for p in t["items"] %}<div class="row"><span>{{ p.name }}</span><span>{{ money(p.price) }}</span></div>{% endfor %}
+  <div class="row"><span>{% if fixed %}Delivery &amp; service{% else %}Service fee{% endif %}</span><span>{{ money(t.fee) }}</span></div>
+  <div class="row total"><span>Total</span><span>{{ money(t.total) }}</span></div>
+</aside>
+</div>
+{% endblock %}

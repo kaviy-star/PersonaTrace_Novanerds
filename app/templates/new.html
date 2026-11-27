@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% from "_ui.html" import av %}
+{% block title %}New test | {{ PRODUCT_NAME }}{% endblock %}
+{% block main %}
+<header class="pagehead"><div><h1>Set up a test</h1><p class="lede">Pick what to test and who tests it. Each persona gets its own browser with their zoom level, input method and patience.</p></div></header>
+
+{% if error %}<div class="alert" role="alert"><b>The test didn't start.</b> {{ error }}</div>{% endif %}
+<form method="post" action="/runs" class="steps-form" id="newform" data-max="{{ max_personas }}">
+  <section class="panel pbody step-block">
+    <div class="step-no">1</div>
+    <div>
+      <h2>What are you testing?</h2>
+      <p>Use a bundled demo app with known problems, or point the personas at your own site.</p>
+      <div class="seg" role="radiogroup" aria-label="Target type" style="margin-bottom:20px">
+        <label><input type="radio" name="target_kind" value="demo" {% if not url and request.query_params.get("target") != "url" %}checked{% endif %}><span>Demo app</span></label>
+        <label><input type="radio" name="target_kind" value="url" id="target-url" {% if url or request.query_params.get("target") == "url" %}checked{% endif %}><span>Your URL</span></label>
+      </div>
+
+      <div data-show="demo">
+        <div class="apps" role="radiogroup" aria-label="Demo app">
+        {% for a in DEMO_APPS.values() %}
+          <label class="appopt">
+            <input type="radio" name="app" value="{{ a.id }}" {% if a.id == sel_app %}checked{% endif %}>
+            <span class="box">
+              <img class="swatch" src="/static/img/apps/{{ a.id }}.svg" width="36" height="36" alt="">
+              <b>{{ a.name }}</b>
+              <span class="kind">{{ a.kind }}. Journey: {{ JOURNEYS[a.journeys[0]].name }}.</span>
+              <details><summary>{{ a.planted|length }} planted problems in v1</summary><ul>{% for p in a.planted %}<li>{{ p }}</li>{% endfor %}</ul></details>
+            </span>
+          </label>
+        {% endfor %}
+        </div>
+        <div style="margin-top:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <span class="label">Version</span>
+          <div class="seg" role="radiogroup" aria-label="Version">
+            {% for k, vv in versions.items() %}<label><input type="radio" name="version" value="{{ k }}" {% if k == sel_v %}checked{% endif %}><span>{{ vv.label }}</span></label>{% endfor %}
+          </div>
+          <span class="muted small">Run both to compare them side by side.</span>
+        </div>
+      </div>
+
+      <div data-show="url" hidden>
+        <div class="urlbox">
+          <div class="field"><label for="url">Start URL</label><input type="url" id="url" name="url" placeholder="https://staging.example.com/" value="{{ url }}"></div>
+          <div class="field"><label for="goal">What should people try to do?</label><div class="hint" id="goal-h">Write it the way you'd brief a participant.</div><input type="text" id="goal" name="goal" aria-describedby="goal-h" placeholder="Sign up for the newsletter"></div>
+          <div class="field"><label for="success_text">How do we know they succeeded? (optional)</label><div class="hint" id="succ-h">Words that appear on the success page, separated by commas.</div><input type="text" id="success_text" name="success_text" aria-describedby="succ-h" placeholder="thanks for subscribing, check your inbox"></div>
+        </div>
+        <p class="note">Personas really submit forms using test data (names like Maya Okafor, card 4242 4242 4242 4242). Use a staging environment, not production.{% if not ai_ready %} Without a model key, the rule engine follows the words in your goal, which works best on simple flows.{% endif %}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel pbody step-block">
+    <div class="step-no">2</div>
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h2>Who's testing?</h2><span class="small"><button type="button" class="btn ghost" data-select-all>Select all</button> <a href="/personas">Manage personas</a></span></div>
+      <p>Each persona perceives the page differently. Their limits are enforced, not just described.</p>
+      <div class="pgrid">
+      {% for p in personas %}{% set t = p.traits %}
+        <label class="popt">
+          <input type="checkbox" name="personas" value="{{ p.id }}" {% if loop.index <= 6 %}checked{% endif %}>
+          <span class="box">
+            <span class="check" aria-hidden="true"></span>
+            <span class="who">{{ av(p, "lg") }}<span><span class="n" style="display:block">{{ p.name }}, {{ p.age }}</span><span class="a">{{ p.archetype }}</span></span></span>
+            <span class="traits">
+              {% if p.emulation.zoom > 1 %}<span class="chip">{{ (p.emulation.zoom * 100)|int }}% zoom</span>{% endif %}
+              {% if t.vision == "low" %}<span class="chip">Low vision</span>{% elif t.vision == "aging" %}<span class="chip">Aging eyesight</span>{% endif %}
+              {% if t.input == "keyboard" %}<span class="chip">Keyboard only</span>{% endif %}
+              {% if t.dexterity == "reduced" %}<span class="chip">Hand tremor</span>{% endif %}
+              {% if t.language == "intermediate" %}<span class="chip">Intermediate English</span>{% endif %}
+              <span class="chip line">Patience {{ t.patience }}/12</span>
+            </span>
+          </span>
+        </label>
+      {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="panel pbody step-block">
+    <div class="step-no">3</div>
+    <div>
+      <h2>How should they think?</h2>
+      <p>Both engines enforce the same physical limits. The AI engine also reads each screenshot and reacts in its own words.</p>
+      <div class="engine-opts">
+        <label class="popt"><input type="radio" name="mode" value="ai" {% if ai_ready %}checked{% else %}disabled{% endif %}>
+          <span class="box"><span class="check" aria-hidden="true"></span><b>AI personas</b><span class="muted small">A vision model ({{ ai_provider }}). It decides like the persona, explains friction and suggests fixes. About 10 to 25 model calls per persona.{% if not ai_ready %} <a href="/settings">Add a key in Settings</a> to turn this on.{% endif %}</span></span></label>
+        <label class="popt"><input type="radio" name="mode" value="heuristic" {% if not ai_ready %}checked{% endif %}>
+          <span class="box"><span class="check" aria-hidden="true"></span><b>Rule engine</b><span class="muted small">Offline and deterministic. Uses each persona's perception rules, a jargon list and patience budget. Same result every run.</span></span></label>
+      </div>
+    </div>
+  </section>
+
+  <div class="submitbar">
+    <button class="btn primary big" type="submit">Start test run</button>
+    <span class="muted" id="count-note"></span>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="/static/js/new.js?v=4"></script>{% endblock %}

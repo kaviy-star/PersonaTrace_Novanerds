@@ -1,0 +1,53 @@
+{% extends "larder/base.html" %}
+{% block title %}Delivery details | Larder & Co.{% endblock %}
+{% macro f(name, label, type="text", ac="", hint="", req=True) -%}
+  <div class="field{% if errors.get(name) %} err{% endif %}">
+  {% if fixed %}
+    <label for="f-{{ name }}">{{ label }}{% if not req %} (optional){% endif %}</label>
+    {% if hint %}<div class="hint" id="h-{{ name }}">{{ hint }}</div>{% endif %}
+    <input id="f-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ values.get(name, '') }}" {% if ac %}autocomplete="{{ ac }}"{% endif %}
+      {% if errors.get(name) %}aria-invalid="true" aria-describedby="e-{{ name }}"{% elif hint %}aria-describedby="h-{{ name }}"{% endif %}>
+    {% if errors.get(name) %}<div class="msg" id="e-{{ name }}">{{ errors[name] }}</div>{% endif %}
+  {% else %}
+    <input name="{{ name }}" type="text" placeholder="{{ label }}{% if req %}*{% endif %}" value="{{ values.get(name, '') }}">
+  {% endif %}
+  </div>
+{%- endmacro %}
+{% block main %}
+<div class="two">
+<div>
+  {% if fixed %}<div class="steps">Step 1 of 2</div>{% endif %}
+  <h1>Delivery details</h1>
+  {% if error %}
+    {% if fixed %}<div role="alert" style="border-left:4px solid #B3261E;padding:10px 14px;background:#FBEAE9;margin-bottom:20px;font-family:Helvetica,Arial,sans-serif">{{ error }}</div>
+    {% else %}<p class="error" style="color:#d33;font-size:12px">{{ error }}</p>{% endif %}
+  {% endif %}
+  <form method="post" action="{{ base }}/checkout" novalidate>
+    {{ f("name", "Full name", ac="name") }}
+    {{ f("email", "Email address", "email", ac="email", hint="For your receipt and delivery updates") }}
+    {% if fixed %}
+      {{ f("phone", "Phone", "tel", ac="tel", hint="Only used if the courier can't find you", req=False) }}
+      {{ f("address", "Address", ac="street-address") }}
+      {{ f("city", "Town or city", ac="address-level2") }}
+      {{ f("postcode", "Postcode", ac="postal-code") }}
+    {% else %}
+      {{ f("phone", "Phone") }}
+      {{ f("company", "Company name", req=False) }}
+      {{ f("address", "Address line 1") }}
+      {{ f("address2", "Address line 2", req=False) }}
+      {{ f("city", "Town/City") }}
+      {{ f("county", "County", req=False) }}
+      {{ f("postcode", "Postcode") }}
+      <div class="field"><select name="country"><option>United Kingdom</option><option>Ireland</option></select></div>
+      <div class="field"><select name="heard"><option value="">How did you hear about us?*</option><option>Friend</option><option>Instagram</option><option>Press</option><option>Other</option></select></div>
+    {% endif %}
+    <button class="btn" type="submit">{% if fixed %}Continue to payment{% else %}Continue{% endif %}</button>
+  </form>
+</div>
+<aside class="summary">
+  {% for p in t["items"] %}<div class="row"><span>{{ p.name }}</span><span>{{ money(p.price) }}</span></div>{% endfor %}
+  {% if fixed %}<div class="row"><span>Delivery &amp; service</span><span>{{ money(t.fee) }}</span></div>{% endif %}
+  <div class="row total"><span>Total</span><span>{{ money(t.total if fixed else t.subtotal) }}</span></div>
+</aside>
+</div>
+{% endblock %}

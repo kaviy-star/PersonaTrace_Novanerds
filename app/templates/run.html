@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% from "_ui.html" import av, who, outcome, tracks, legend, health, pipeline_strip, trace_row, app_logo %}
+{% from "_finding.html" import finding_card %}
+{% block title %}{{ run.label }} | {{ PRODUCT_NAME }}{% endblock %}
+{% block main %}
+{% set live = run.status in ("queued", "running") %}
+<header class="pagehead">
+  <div>
+    <div class="crumbs"><a href="/runs">Test runs</a></div>
+    <h1 class="tl">{{ app_logo(run, 34) }}<span>{{ run.label }}</span></h1>
+    <div class="runhead-meta">
+      {% for j in run.journey_defs %}<span class="chip">{{ j.name }}</span>{% endfor %}
+      <span class="chip">{{ sessions|length }} persona{{ "s" if sessions|length != 1 }}</span>
+      <span class="chip">{{ "AI personas, " ~ run.model if run.mode == "ai" else "Rule engine" }}</span>
+      <span class="chip line">{{ ago(run.created_at) }}</span>
+      {% if run.review.signed_off %}<span class="chip ok">Signed off by {{ run.review.by }}</span>{% endif %}
+    </div>
+  </div>
+  {% if not live %}
+  <div class="actions">
+    <details class="menu"><summary class="btn">Compare</summary>
+      <div class="pop">
+        {% if run.target_kind == "demo" %}
+        <form method="post" action="/runs/{{ run.id }}/rerun"><input type="hidden" name="version" value="{{ 'v2' if run.version == 'v1' else 'v1' }}"><button type="submit">Run the same test on {{ 'v2' if run.version == 'v1' else 'v1' }}<small>Same personas and engine</small></button></form>
+        {% endif %}
+        {% for o in others[:6] %}<a href="/compare?a={{ run.id }}&b={{ o.id }}">With {{ o.label }}<small>{{ ago(o.created_at) }}</small></a>{% endfor %}
+        {% if not others %}<span class="muted small" style="display:block;padding:8px 10px">No other completed runs yet</span>{% endif %}
+      </div>
+    </details>
+    <details class="menu"><summary class="btn">Export</summary>
+      <div class="pop">
+        <a href="/runs/{{ run.id }}/report" target="_blank">Findings report<small>Printable, or save as PDF</small></a>
+        <a href="/runs/{{ run.id }}/export/jira.csv?scope=accepted">Jira CSV, accepted findings<small>For Jira's CSV importer</small></a>
+        <a href="/runs/{{ run.id }}/export/jira.csv">Jira CSV, all findings</a>
+        <button type="button" data-jira-push="{{ run.id }}">Create Jira issues<small>Accepted findings, using your Jira settings</small></button>
+        <a href="/runs/{{ run.id }}/export/findings.json">JSON</a>
+        <a href="/runs/{{ run.id }}/export/report.md">Markdown</a>
+      </div>
+    </details>
+    <form method="post" action="/runs/{{ run.id }}/rerun"><button class="btn" type="submit">Run again</button></form>
+  </div>
+  {% endif %}
+</header>
+
+{% set t0 = traces[0].ts if traces else run.created_at %}
+{{ pipeline_strip(pipeline) }}
+
+{% if live %}
+  <section id="live" data-run="{{ run.id }}" data-t0="{{ t0 }}" data-total="{{ sessions|length }}">
+    <div class="livebar"><span class="spin" aria-hidden="true"></span><strong id="live-count" aria-live="polite">Testing: {{ run.progress.done }} of {{ run.progress.total }} sessions finished</strong><span class="muted small">This page updates as each persona acts.</span></div>
+    <div class="live-layout">
+    <div class="live-grid">
+    {% for s in sessions %}{% set p = pmap.get(s.persona_id) %}
+      <article class="tile" data-session="{{ s.id }}" data-patience-max="{{ p.traits.patience }}">
+        <div class="shot">{% if last_shot.get(s.id) %}<img src="{{ last_shot[s.id] }}" alt="">{% else %}<span class="wait">Waiting for a browser</span>{% endif %}</div>
+        <div class="body">
+          {{ who(p) }}
+          <p class="voice" data-thought>{{ (steps[s.id][-1].thought if steps[s.id] else "") or " " }}</p>
+          <div class="state"><span data-state>{{ STATUS_LABEL.get(s.status, s.status) }}</span><span data-step>{{ steps[s.id]|length }} steps</span></div>
+          <div class="meter" title="Patience"><i data-patience style="width:100%"></i></div>
+        </div>
+      </article>
+    {% endfor %}
+    </div>
+    <aside class="panel feed-panel" aria-labelledby="feed-h">
+      <div class="phead"><h3 id="feed-h">Agent activity</h3></div>
+      <ol class="feed" id="feed" aria-live="polite" aria-relevant="additions" data-last="{{ traces[-1].ts if traces else 0 }}">{% for t in traces %}{{ trace_row(t, t0, pmap) }}{% endfor %}</ol>
+    </aside>
+    </div>
+  </section>
+{% elif run.status == "error" %}
+  <div class="panel empty"><h3>This run hit an error</h3><p style="margin:0 auto">{{ run.error }}</p></div>
+{% else %}
+  {% set s = run.summary %}
+  <section class="panel pbody verdict">
+    <div>
+      {% set jn = run.journey_defs[0].name %}
+      <h2 style="margin-bottom:10px">{{ s.completed }} of {{ s.total }} managed to {{ (jn[0]|lower ~ jn[1:]) if run.journey_defs|length == 1 else "finish" }}</h2>
+      <p class="say">{{ s.text }}</p>
+      <div class="muted small" style="margin-top:12px">Average estimated time on task {{ fmt_secs(s.avg_seconds) }}. {{ findings|length }} findings, {{ counts.P0 }} at P0 and {{ counts.P1 }} at P1.</div>
+    </div>
+    <div class="score"><div class="v num">{{ s.health }}<small>/100</small></div><div class="k">UX health score</div></div>
+  </section>
+
+  <section class="panel section">
+    <div class="phead"><h3>Journey tracks</h3>{{ legend() }}</div>
+    <div class="pbody">{% for m in matrix %}{% if matrix|length > 1 %}<h4 style="margin:6px 0 12px">{{ m.journey.name }}</h4>{% endif %}{{ tracks(m, run) }}{% endfor %}
+      <p class="muted small" style="margin-top:14px">Select a stop to open that persona's replay at that moment.</p></div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Run details">
+    <a href="#findings" role="tab" aria-selected="true" aria-controls="tab-findings">Findings<span class="c num">{{ findings|length }}</span></a>
+    <a href="#sessions" role="tab" aria-selected="false" aria-controls="tab-sessions">Sessions<span class="c num">{{ sessions|length }}</span></a>
+    <a href="#activity" role="tab" aria-selected="false" aria-controls="tab-activity">Agent activity<span class="c num">{{ traces|length }}</span></a>
+  </nav>
+
+  <section id="tab-findings" role="tabpanel">
+    <div class="filters">
+      <label class="sr-only" for="fp">Priority</label>
+      <select id="fp" data-filter="priority"><option value="">All priorities</option>{% for k in ("P0","P1","P2","P3") %}<option value="{{ k }}">{{ k }} ({{ counts[k] }})</option>{% endfor %}</select>
+      <label class="sr-only" for="fc">Category</label>
+      <select id="fc" data-filter="category"><option value="">All categories</option>{% for c in cats %}<option>{{ c }}</option>{% endfor %}</select>
+      <label class="sr-only" for="fpe">Persona</label>
+      <select id="fpe" data-filter="personas"><option value="">All personas</option>{% for x in sessions|map(attribute="persona_id")|unique %}<option value="{{ x }}">{{ pmap[x].name if x in pmap else x }}</option>{% endfor %}</select>
+      <label class="sr-only" for="fs">Status</label>
+      <select id="fs" data-filter="status"><option value="">Any status</option><option value="open">To review</option><option value="accepted">Accepted</option><option value="needs_info">Needs info</option><option value="rejected">Rejected</option></select>
+      <span style="flex:1"></span>
+      <span class="progress-review"><span id="rev-count" class="num">{{ reviewed }} of {{ findings|length }} reviewed</span><span class="meter"><i id="rev-bar" style="width: {{ (reviewed / (findings|length or 1) * 100)|round }}%"></i></span></span>
+      <button class="btn" type="button" data-bulk="accept_urgent" data-run="{{ run.id }}">Accept all P0 and P1</button>
+    </div>
+    {% for f in findings %}{{ finding_card(f, run, pmap, sev_order) }}{% endfor %}
+    {% if not findings %}<div class="panel empty"><h3>No findings</h3><p style="margin:0 auto">Every persona got through without friction the engine could detect.</p></div>{% endif %}
+
+    <div class="panel pbody section" style="display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center" id="signoff" data-run="{{ run.id }}">
+      {% if run.review.signed_off %}
+        <div><h3>Signed off</h3><p class="muted" style="margin-top:6px">{{ run.review.by }} approved these findings {{ ago(run.review.at) }}.{% if run.review.note %} &ldquo;{{ run.review.note }}&rdquo;{% endif %}</p></div>
+        <a class="btn primary" href="/runs/{{ run.id }}/report?scope=accepted" target="_blank">Open the accepted report</a>
+      {% else %}
+        <div><h3>Sign off this review</h3><p class="muted" style="margin-top:6px">Signing off records who approved the findings. The report and Jira export then use your accepted findings.</p>
+          <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><label class="sr-only" for="so-name">Your name</label><input id="so-name" type="text" placeholder="Your name" style="max-width:220px"><label class="sr-only" for="so-note">Note</label><input id="so-note" type="text" placeholder="Optional note" style="max-width:340px"></div></div>
+        <button class="btn primary big" type="button" data-signoff>Sign off findings</button>
+      {% endif %}
+    </div>
+  </section>
+
+  <section id="tab-sessions" role="tabpanel" hidden>
+    <div class="panel" style="padding:8px 12px">
+    <table class="runlist sess-table">
+      <thead><tr><th>Persona</th><th>Outcome</th><th>Steps</th><th>Est. time</th><th>Confidence over time</th><th></th></tr></thead>
+      <tbody>
+      {% for x in sessions %}{% set p = pmap.get(x.persona_id) %}
+        <tr>
+          <td>{{ who(p) }}</td>
+          <td>{{ outcome(x.status) }}<div class="muted small">{{ x.reason }}</div></td>
+          <td class="num">{{ x.steps }}</td>
+          <td class="num">{{ fmt_secs(x.est_seconds) }}</td>
+          <td><svg class="spark" width="120" height="28" viewBox="0 0 120 28" aria-label="Confidence from {{ ((x.sentiment or [0])[0] * 100)|round|int }}% to {{ ((x.final_sentiment or 0) * 100)|round|int }}%"><polyline fill="none" stroke="{{ p.color }}" stroke-width="2" points="{{ sparkline(x.sentiment or []) }}"/></svg></td>
+          <td><a class="btn" href="/runs/{{ run.id }}/sessions/{{ x.id }}">Watch replay</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section id="tab-activity" role="tabpanel" hidden>
+    <div class="activity-grid">
+      <div class="panel pbody">
+        <h3 style="margin-bottom:14px">What each agent did</h3>
+        <ol class="feed full">{% for t in traces %}{{ trace_row(t, t0, pmap) }}{% endfor %}</ol>
+        {% if not traces %}<p class="muted">This run was recorded before agent tracing was added.</p>{% endif %}
+      </div>
+      <div class="panel pbody usage">
+        <h3 style="margin-bottom:14px">Run cost</h3>
+        <dl class="kv">
+          <dt>Wall-clock time</dt><dd class="num">{{ fmt_secs(run.duration) if run.duration else "–" }}</dd>
+          <dt>Persona sessions</dt><dd class="num">{{ sessions|length }}</dd>
+          <dt>Pages audited</dt><dd class="num">{{ traces|selectattr("agent", "equalto", "auditor")|selectattr("action", "equalto", "audited")|list|length }}</dd>
+          {% if run.usage %}
+          <dt>Model calls</dt><dd class="num">{{ run.usage.calls }}{% if run.usage.failures %} ({{ run.usage.failures }} retried){% endif %}</dd>
+          <dt>Tokens</dt><dd class="num">{{ "{:,}".format(run.usage.prompt_tokens + run.usage.completion_tokens) }}</dd>
+          {% else %}<dt>Model</dt><dd>Not used (rule engine)</dd>{% endif %}
+        </dl>
+        {% if run.usage and run.usage.by_agent %}
+        <h4 style="margin:20px 0 8px">Tokens by agent</h4>
+        {% set mx = run.usage.by_agent.values()|map(attribute="tokens")|max %}
+        <ul class="bars">{% for a, u in run.usage.by_agent.items()|sort(attribute="1.tokens", reverse=True) %}{% set pp = pmap.get(a.split(":")[1]) if a.startswith("persona:") else None %}
+          <li><span>{{ pp.name.split()[0] if pp else a|capitalize }}</span><span class="bar"><i style="width: {{ (u.tokens / (mx or 1) * 100)|round }}%"></i></span><span class="num">{{ "{:,}".format(u.tokens) }}</span></li>
+        {% endfor %}</ul>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <form method="post" action="/runs/{{ run.id }}/delete" class="section" onsubmit="return confirm('Delete this run and its screenshots?')"><button class="btn ghost danger" type="submit">Delete this run</button></form>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% set pj = {} %}{% for k, p in pmap.items() %}{% set _ = pj.update({k: {"name": p.name, "color": p.color, "initials": p.initials, "photo": p.photo}}) %}{% endfor %}
+<script>window.PMAP = {{ pj|tojson }};</script>
+<script src="/static/js/run.js?v=6"></script>{% endblock %}

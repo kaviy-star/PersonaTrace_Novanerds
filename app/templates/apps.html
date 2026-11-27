@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Demo apps | {{ PRODUCT_NAME }}{% endblock %}
+{% block main %}
+<header class="pagehead"><div><h1>Demo apps</h1><p class="lede">Three small apps bundled for offline testing. v1 ships with planted UX problems. v2 is the same flow with them fixed, so you can measure the difference.</p></div></header>
+<div style="display:grid;gap:16px">
+{% for a in DEMO_APPS.values() %}
+  <article class="panel pbody" style="display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:start">
+    <img class="applogo" src="/static/img/apps/{{ a.id }}.svg" width="52" height="52" alt="{{ a.name }} logo">
+    <div>
+      <h2>{{ a.name }}</h2>
+      <p class="muted" style="margin-top:4px">{{ a.description }} Journey: {{ JOURNEYS[a.journeys[0]].name }}.</p>
+      <h4 style="margin:16px 0 6px">Planted in v1</h4>
+      <ul style="margin:0;padding-left:18px;color:var(--ink-3)">{% for p in a.planted %}<li>{{ p }}</li>{% endfor %}</ul>
+    </div>
+    <div style="display:grid;gap:8px;min-width:190px">
+      <a class="btn primary" href="/new?app_id={{ a.id }}&v=v1">Test v1</a>
+      <a class="btn" href="/new?app_id={{ a.id }}&v=v2">Test v2</a>
+      <a class="btn ghost" href="/demo/{{ a.id }}/v1/" target="_blank" rel="noopener">Open v1 in a new tab</a>
+      <a class="btn ghost" href="/demo/{{ a.id }}/v2/" target="_blank" rel="noopener">Open v2 in a new tab</a>
+    </div>
+  </article>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="CityCare">
+<rect width="48" height="48" rx="11" fill="#9A3B3B"/>
+<path d="M20.5 9.5h7a1.5 1.5 0 0 1 1.5 1.5v8.5h8.5a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H29v8.5a1.5 1.5 0 0 1-1.5 1.5h-7a1.5 1.5 0 0 1-1.5-1.5V29.5h-8.5A1.5 1.5 0 0 1 9 28v-7a1.5 1.5 0 0 1 1.5-1.5H19V11a1.5 1.5 0 0 1 1.5-1.5z" fill="#fff"/>
+<path d="M20 28.5v-4.2l4-3.3 4 3.3v4.2z" fill="#9A3B3B"/>
+<rect x="23" y="25.6" width="2" height="2.9" fill="#fff"/>
+</svg>

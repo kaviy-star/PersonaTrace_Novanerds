@@ -1,0 +1,27 @@
+{% extends "citycare/base.html" %}
+{% block title %}Book: time | CityCare{% endblock %}
+{% block main %}
+{% if fixed %}<div class="steps">Step 2 of 3</div><h1>Choose a time</h1>{% else %}<h1>Availability</h1>{% endif %}
+{% if error %}<div {% if fixed %}role="alert" style="color:#B3261E;margin-bottom:16px"{% else %}class="error" style="color:#d33;font-size:12px"{% endif %}>{{ error }}</div>{% endif %}
+<form method="post" action="{{ base }}/book/time">
+  {% if fixed %}
+  <fieldset>
+    <legend>Tuesday 3 December, Northside</legend>
+    <div class="slots">
+    {% for s in slots %}
+      <label class="opt" style="margin:0;min-width:110px"><input type="radio" name="slot" value="{{ s }}">{{ s }}</label>
+    {% endfor %}
+    </div>
+  </fieldset>
+  {% else %}
+  <p style="margin:0 0 10px">Tue 03/12</p>
+  <input type="hidden" name="slot" id="slot">
+  <div class="slots">
+  {% for s in slots %}
+    <div class="slot" onclick="document.querySelectorAll('.slot').forEach(x=>x.style.background='#fff');this.style.background='#F3D9D4';document.getElementById('slot').value='{{ s }}'" style="cursor:pointer;height:22px;line-height:22px;padding:0 8px;font-size:12px;border:1px solid #CDB8B3;border-radius:3px;background:#fff">{{ s }}</div>
+  {% endfor %}
+  </div>
+  {% endif %}
+  <p style="margin-top:26px"><button class="btn" type="submit">{% if fixed %}Continue{% else %}Next{% endif %}</button></p>
+</form>
+{% endblock %}
