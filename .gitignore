@@ -6,7 +6,5 @@ data/
 .DS_Store
 .pytest_cache/
 .ruff_cache/
-# video build: large recorded clips, audio and render artifacts (rebuild with brag-output/work/build.py)
-brag-output/composition/assets/
-brag-output/composition/.hyperframes/
-brag-output/work/scaffold/
+# local video build workspace (the finished video is Final_Demo_Video.mp4)
+brag-output/

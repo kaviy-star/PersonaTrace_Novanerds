@@ -1,5 +1,0 @@
-PersonaTrace AI sends six real kinds of people through your site before your customers do: an older adult at 150% zoom, a low-vision user at 200%, a keyboard-only user, a second-language reader, someone in a hurry and a first-time visitor. Each one drives a real browser and thinks aloud, and six LangGraph agents turn what they hit into prioritised, evidence-backed findings.
-
-Built by Team Novanerds (Kaviya K, team lead, and Shree Lekha M) for the Hexaware Mavericks Gen AI Designathon.
-
-Credits: music "Happy Beats: Business Moves vol. 1" by ende.app (CC BY 4.0); sound effects by Kenney (CC0); persona photos from Unsplash (Unsplash License).
